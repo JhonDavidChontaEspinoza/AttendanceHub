@@ -1,37 +1,20 @@
 # ==============================================================================
-# AttendanceHub - Producción (Coolify)
+# AttendanceHub - Producción (Coolify con PostgreSQL 18 externo)
 # ==============================================================================
 # En Coolify:
-#   - Base Directory: /
-#   - Docker Compose Location: /deploy/docker-compose.prod.yml
+#   - Base Directory: /deploy
+#   - Compose File: /docker-compose.prod.yml
+#   - En Advanced del recurso -> activar "Connect to Predefined Network" para que
+#     authcheck-api y systemac-api puedan ver el contenedor de PostgreSQL 18
+#     por su hostname interno dentro de la red `coolify`.
 #   - Asignar el dominio público al servicio `frontend` (puerto 80).
 #     Nginx en `frontend` hace proxy interno de `/api/` -> `authcheck-api:8080`
 #     y `/api/v1/` -> `systemac-api:8080` (usando BUILD_CONFIGURATION=docker).
-#   - Configurar las variables requeridas en la pestaña Environment Variables
-#     de Coolify (ver deploy/.env.example).
+#   - Configurar las variables requeridas en Environment Variables de Coolify
+#     (ver deploy/.env.example).
 # ==============================================================================
 
 services:
-  postgres:
-    image: postgres:16
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-erp_db}
-      POSTGRES_USER: ${POSTGRES_USER:-user_erp}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Coolify environment}
-    expose:
-      - "5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER:-user_erp}\" -d \"$${POSTGRES_DB:-erp_db}\""]
-      interval: 5s
-      timeout: 5s
-      retries: 15
-      start_period: 10s
-    networks:
-      - systemac-net
-
   authcheck-api:
     build:
       context: ../back-end/AuthCheck.Api
@@ -39,14 +22,11 @@ services:
       args:
         BUILD_CONFIGURATION: Release
     restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ASPNETCORE_URLS: http://+:8080
       PORT: 8080
-      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-erp_db};Username=${POSTGRES_USER:-user_erp};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Coolify environment}"
+      ConnectionStrings__DefaultConnection: "Host=${POSTGRES_HOST:?Set POSTGRES_HOST in Coolify environment};Port=${POSTGRES_PORT:-5432};Database=${POSTGRES_DB:-erp_db};Username=${POSTGRES_USER:-user_erp};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Coolify environment}"
       Jwt__Key: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in Coolify environment}
       Jwt__Issuer: ${JWT_ISSUER:?Set JWT_ISSUER in Coolify environment}
       Jwt__Audience: ${JWT_AUDIENCE:?Set JWT_AUDIENCE in Coolify environment}
@@ -73,14 +53,11 @@ services:
       args:
         BUILD_CONFIGURATION: Release
     restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ASPNETCORE_URLS: http://+:8080
       PORT: 8080
-      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-erp_db};Username=${POSTGRES_USER:-user_erp};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Coolify environment}"
+      ConnectionStrings__DefaultConnection: "Host=${POSTGRES_HOST:?Set POSTGRES_HOST in Coolify environment};Port=${POSTGRES_PORT:-5432};Database=${POSTGRES_DB:-erp_db};Username=${POSTGRES_USER:-user_erp};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Coolify environment}"
       Auth__Jwt__Issuer: ${JWT_ISSUER:?Set JWT_ISSUER in Coolify environment}
       Auth__Jwt__Audience: ${JWT_AUDIENCE:?Set JWT_AUDIENCE in Coolify environment}
       Auth__Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in Coolify environment}
@@ -104,9 +81,6 @@ services:
       - "80"
     networks:
       - systemac-net
-
-volumes:
-  postgres_data:
 
 networks:
   systemac-net:
