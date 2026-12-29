@@ -1,0 +1,85 @@
+<h1 class="text-2xl!">Mantenimiento de usuarios</h1>
+<p class="mt-1 text-sm text-neutral-500">
+  Crea, edita, elimina y gestiona los roles de los usuarios del sistema.
+</p>
+
+@if (facade.pageError(); as error) {
+  <p
+    class="mt-section rounded-lg border border-danger-500 bg-danger-50 p-4 text-sm text-danger-500"
+    role="alert"
+  >
+    {{ error }}
+  </p>
+}
+
+<section class="card mt-section">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <div class="flex items-center gap-2">
+        <svg [lucideIcon]="'users'" class="size-5 text-neutral-700" aria-hidden="true" />
+        <h2 class="text-base!">Usuarios registrados</h2>
+      </div>
+      <p class="mt-1 text-sm text-neutral-500">
+        Administra los usuarios del sistema, sus correos y la asignación de roles.
+      </p>
+    </div>
+    @if (canCreate()) {
+      <button type="button" class="btn-pill btn-pill-dark gap-1.5" (click)="openNew()">
+        <svg [lucideIcon]="'plus'" class="size-3.5" aria-hidden="true" />
+        <span>Nuevo usuario</span>
+      </button>
+    }
+  </div>
+
+  <app-usuario-table
+    [usuarios]="facade.usuarios()"
+    [loading]="facade.loading()"
+    [canEdit]="canEdit()"
+    [canDelete]="canDelete()"
+    (editRequested)="openEdit($event)"
+    (deleteRequested)="deletingUsuario.set($event)"
+  />
+</section>
+
+@if (editingModalOpen()) {
+  <app-usuario-form-modal
+    [usuario]="editingUsuario()"
+    [roles]="facade.roles()"
+    [busy]="facade.busy()"
+    [serverError]="facade.formError()"
+    (saveSubmitted)="onSave($event)"
+    (cancelled)="closeFormModal()"
+  />
+}
+
+@if (deletingUsuario(); as target) {
+  <div class="modal-backdrop">
+    <div class="modal" role="alertdialog" aria-modal="true">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-lg!">Eliminar usuario</h2>
+        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="deletingUsuario.set(null)">✕</button>
+      </div>
+      <p class="mt-2 text-sm text-neutral-600">
+        ¿Seguro que deseas eliminar al usuario <strong>{{ target.userName }}</strong> ({{ target.email }})?
+        Esta acción no se puede deshacer.
+      </p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button
+          type="button"
+          class="btn-pill btn-pill-outline"
+          (click)="deletingUsuario.set(null)"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn-pill btn-pill-danger-solid"
+          [disabled]="facade.busy()"
+          (click)="confirmDelete()"
+        >
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+}

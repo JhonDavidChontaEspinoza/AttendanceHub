@@ -1,0 +1,26 @@
+<div class="table-wrap mt-section">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Código</th>
+        <th>Nombre</th>
+        <th>Naturaleza</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of tiposMovimiento(); track row.id) {
+        <tr>
+          <td>{{ row.id }}</td>
+          <td>{{ row.codigo }}</td>
+          <td>{{ row.nombre }}</td>
+          <td>{{ formatNaturaleza(row.naturaleza) }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4" class="py-8! text-center text-neutral-500">Sin registros</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

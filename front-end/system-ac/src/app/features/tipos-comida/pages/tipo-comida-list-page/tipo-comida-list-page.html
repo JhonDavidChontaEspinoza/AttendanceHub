@@ -1,0 +1,19 @@
+<h1 class="text-2xl!">Tipos de comida</h1>
+<p class="mt-1 text-sm text-neutral-500">Desayuno, almuerzo y cena. Solo lectura.</p>
+
+@if (facade.pageError(); as error) {
+  <p
+    class="mt-section rounded-lg border border-danger-500 bg-danger-50 p-4 text-sm text-danger-500"
+    role="alert"
+  >
+    {{ error }}
+  </p>
+}
+
+<section class="card mt-section">
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="text-base!">Tipos de comida</h2>
+  </div>
+
+  <app-tipo-comida-table [tiposComida]="facade.tiposComida()" />
+</section>

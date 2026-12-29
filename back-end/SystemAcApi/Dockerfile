@@ -1,0 +1,18 @@
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+WORKDIR /app
+EXPOSE 8080
+ENV ASPNETCORE_HTTP_PORTS=8080
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+ARG BUILD_CONFIGURATION=Release
+WORKDIR /src
+COPY ["SystemAcApi/SystemAcApi.csproj", "SystemAcApi/"]
+RUN dotnet restore "SystemAcApi/SystemAcApi.csproj"
+COPY . .
+WORKDIR /src/SystemAcApi
+RUN dotnet publish "SystemAcApi.csproj" -c $BUILD_CONFIGURATION -o /app/publish --no-restore
+
+FROM base AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "SystemAcApi.dll"]

@@ -1,0 +1,65 @@
+<div class="modal-backdrop">
+  <form
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate
+  >
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="text-lg!">{{ unidad() === null ? 'Nuevo' : 'Editar' }} unidad de medida</h2>
+      <button type="button" class="icon-btn" aria-label="Cerrar" (click)="cancelled.emit()">✕</button>
+    </div>
+
+    <div class="stack mt-4">
+      <div>
+        <label class="label" for="f-codigoSunat">Cód. SUNAT</label>
+        <input
+          class="input"
+          id="f-codigoSunat"
+          type="text"
+          formControlName="codigoSunat"
+          [attr.aria-invalid]="form.controls.codigoSunat.touched && form.controls.codigoSunat.invalid"
+        />
+      </div>
+
+      <div>
+        <label class="label" for="f-codigoComercial">Cód. Comercial</label>
+        <input
+          class="input"
+          id="f-codigoComercial"
+          type="text"
+          formControlName="codigoComercial"
+          [attr.aria-invalid]="
+            form.controls.codigoComercial.touched && form.controls.codigoComercial.invalid
+          "
+        />
+      </div>
+
+      <div>
+        <label class="label" for="f-nombre">Nombre</label>
+        <input
+          class="input"
+          id="f-nombre"
+          type="text"
+          formControlName="nombre"
+          [attr.aria-invalid]="form.controls.nombre.touched && form.controls.nombre.invalid"
+        />
+      </div>
+    </div>
+
+    @if (localError() || serverError(); as error) {
+      <p class="mt-4 rounded-sm bg-danger-50 px-3 py-2 text-sm text-danger-500" role="alert">
+        {{ error }}
+      </p>
+    }
+
+    <div class="mt-6 flex justify-end gap-2">
+      <button type="button" class="btn-pill btn-pill-outline" (click)="cancelled.emit()">
+        Cancelar
+      </button>
+      <button type="submit" class="btn-pill btn-pill-dark" [disabled]="busy()">Guardar</button>
+    </div>
+  </form>
+</div>

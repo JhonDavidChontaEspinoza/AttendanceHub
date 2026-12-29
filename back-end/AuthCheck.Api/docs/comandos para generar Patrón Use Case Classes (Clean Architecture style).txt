@@ -1,0 +1,26 @@
+## 1. Estructura del Proyecto
+Primero, crea la solución y los proyectos. Abre tu terminal y ejecuta estos comandos:
+
+# Crear la solución
+dotnet new sln -n AuthCheck
+
+# Crear los proyectos de cada capa
+dotnet new classlib -n AuthCheck.Domain
+dotnet new classlib -n AuthCheck.Application
+dotnet new classlib -n AuthCheck.Infrastructure
+dotnet new webapi -n AuthCheck.Api
+
+# Añadir los proyectos a la solución
+dotnet sln add AuthCheck.Domain/ AuthCheck.Application/ AuthCheck.Infrastructure/ AuthCheck.Api/
+
+# Establecer las referencias entre proyectos (muy importante)
+dotnet add AuthCheck.Api/ reference AuthCheck.Application/
+dotnet add AuthCheck.Api/ reference AuthCheck.Infrastructure/
+dotnet add AuthCheck.Application/ reference AuthCheck.Domain/
+dotnet add AuthCheck.Infrastructure/ reference AuthCheck.Application/
+
+
+Consultorio Dental Ydent
+https://unsplash.com/es/s/fotos/dentist
+
+flechas,colgado,Undido, espada

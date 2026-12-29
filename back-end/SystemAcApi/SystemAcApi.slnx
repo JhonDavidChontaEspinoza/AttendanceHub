@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="SystemAcApi/SystemAcApi.csproj" />
+  <Project Path="tests/SystemAc.UnitTests/SystemAc.UnitTests.csproj" />
+  <Project Path="tests/SystemAc.IntegrationTests/SystemAc.IntegrationTests.csproj" />
+</Solution>

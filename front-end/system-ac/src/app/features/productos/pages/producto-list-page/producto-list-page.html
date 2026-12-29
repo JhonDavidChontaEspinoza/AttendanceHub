@@ -1,0 +1,94 @@
+<h1 class="text-2xl!">Mantenimiento de productos</h1>
+<p class="mt-1 text-sm text-neutral-500">Gestiona el catálogo de productos.</p>
+
+@if (facade.pageError(); as error) {
+  <p
+    class="mt-section rounded-lg border border-danger-500 bg-danger-50 p-4 text-sm text-danger-500"
+    role="alert"
+  >
+    {{ error }}
+  </p>
+}
+
+<section class="card mt-section">
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="text-base!">Productos</h2>
+    <div class="flex items-center gap-2">
+      @if (facade.canImportKardex()) {
+        <button
+          type="button"
+          class="btn-pill btn-pill-outline border-primary-300 text-primary-700 hover:bg-primary-50"
+          (click)="importingKardex.set(true)"
+        >
+          📥 Importar Kardex Valorizado
+        </button>
+      }
+      @if (canCreate()) {
+        <button type="button" class="btn-pill btn-pill-dark" (click)="openNew()">
+          Nuevo producto
+        </button>
+      }
+    </div>
+  </div>
+
+  <app-producto-table
+    [productos]="facade.productosEnriquecidos()"
+    [total]="facade.total()"
+    [pageIndex]="facade.pageIndex()"
+    [pageSize]="facade.pageSize()"
+    [loading]="facade.loading()"
+    [canEdit]="canEdit()"
+    [canDelete]="canDelete()"
+    (editRequested)="openEdit($event)"
+    (deleteRequested)="deletingProducto.set($event)"
+    (paginationChange)="facade.setPagination($event)"
+  />
+</section>
+
+@if (editingModalOpen()) {
+  <app-producto-form-modal
+    [producto]="editingProducto()"
+    [unidadMedidaOptions]="facade.unidadMedidaOptions()"
+    [categoriaOptions]="facade.categoriaOptions()"
+    [busy]="facade.busy()"
+    [serverError]="facade.formError()"
+    (saveSubmitted)="onSave($event)"
+    (cancelled)="closeFormModal()"
+  />
+}
+
+@if (deletingProducto(); as target) {
+  <div class="modal-backdrop">
+    <div class="modal" role="alertdialog" aria-modal="true">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-lg!">Eliminar producto</h2>
+        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="deletingProducto.set(null)">✕</button>
+      </div>
+      <p class="mt-2 text-sm text-neutral-600">
+        ¿Seguro que deseas eliminar el producto #{{ target.id }} ({{ target.nombre }})? Esta acción
+        no se puede deshacer.
+      </p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button
+          type="button"
+          class="btn-pill btn-pill-outline"
+          (click)="deletingProducto.set(null)"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn-pill btn-pill-danger-solid"
+          [disabled]="facade.busy()"
+          (click)="confirmDelete()"
+        >
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (importingKardex()) {
+  <app-producto-import-modal (closed)="importingKardex.set(false)" />
+}

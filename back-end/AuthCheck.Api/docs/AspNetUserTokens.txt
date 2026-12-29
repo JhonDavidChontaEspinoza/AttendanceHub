@@ -1,0 +1,46 @@
+¡Excelente pregunta! Es otra tabla importante de Identity que a menudo se malinterpreta.
+
+La tabla AspNetUserTokens no se utiliza para almacenar los tokens de sesión JWT que usas para autenticar tus llamadas a la API. Su propósito es guardar tokens de un solo uso y de corta duración generados por ASP.NET Identity para operaciones específicas que requieren una verificación fuera de la sesión normal del usuario.
+
+Piensa en ella como un lugar para "vales" o "pases" temporales.
+
+¿Para Qué se Usa Exactamente?
+Esta tabla es gestionada internamente por el UserManager de Identity para tres propósitos principales:
+
+Restablecimiento de Contraseña:
+
+Cuando un usuario hace clic en "Olvidé mi contraseña", ASP.NET Identity genera un token único y seguro.
+
+Este token se guarda en AspNetUserTokens asociado a su UserId.
+
+El token se envía al usuario por correo electrónico como parte de un enlace.
+
+Cuando el usuario hace clic en el enlace, la aplicación toma el token de la URL, lo busca en AspNetUserTokens para verificar que es válido y no ha expirado, y luego permite al usuario establecer una nueva contraseña. Una vez usado, el token se elimina o invalida.
+
+Confirmación de Correo Electrónico:
+
+Es el mismo proceso que el anterior, pero para verificar la propiedad de una dirección de correo electrónico al registrarse.
+
+Se genera un token, se almacena en la tabla y se envía un enlace de confirmación por correo. Al hacer clic, el sistema valida el token y marca el correo como confirmado.
+
+Tokens para Autenticación de Dos Factores (2FA):
+
+Puede almacenar tokens relacionados con la 2FA, como el token de "recuérdame" para que un usuario no tenga que introducir su código 2FA en un navegador de confianza durante un tiempo.
+
+Estructura de la Tabla
+Si miras las columnas de AspNetUserTokens, su propósito se vuelve más claro:
+
+UserId: La clave foránea que lo vincula a un usuario en la tabla AspNetUsers.
+
+LoginProvider: El nombre de quien emitió el token. Para las operaciones internas de Identity (como las que mencionamos), este valor suele ser [AspNetUserStore].
+
+Name: El propósito específico del token. Por ejemplo, PasswordResetToken o EmailConfirmationToken.
+
+Value: El valor del token en sí, la cadena de caracteres única que se genera.
+
+Diferencia Clave con los Tokens JWT
+Característica	Tokens JWT (para tu API)	Tokens en AspNetUserTokens
+Propósito	Autenticar cada petición a un endpoint protegido.	Validar una sola acción específica (ej. resetear contraseña).
+Almacenamiento	No se guardan en la base de datos. El cliente los guarda y los envía en cada petición.	Se guardan en la base de datos para ser verificados posteriormente.
+Duración	Corta (ej. 15 minutos - 1 hora).	Muy corta (ej. 10-30 minutos). Generalmente de un solo uso.
+Gestión	Tú lo generas en el LoginUseCase y el cliente lo gestiona.	El UserManager de Identity lo genera y lo valida automáticamente.

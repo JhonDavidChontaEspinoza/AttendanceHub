@@ -1,0 +1,72 @@
+<h1 class="text-2xl!">Mantenimiento de unidades de medida</h1>
+<p class="mt-1 text-sm text-neutral-500">Define las unidades en que se miden los insumos.</p>
+
+@if (facade.pageError(); as error) {
+  <p
+    class="mt-section rounded-lg border border-danger-500 bg-danger-50 p-4 text-sm text-danger-500"
+    role="alert"
+  >
+    {{ error }}
+  </p>
+}
+
+<section class="card mt-section">
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="text-base!">Unidades de medida</h2>
+    @if (canCreate()) {
+      <button type="button" class="btn-pill btn-pill-dark" (click)="openNew()">
+        Nuevo unidad de medida
+      </button>
+    }
+  </div>
+
+  <app-unidad-medida-table
+    [unidades]="facade.unidades()"
+    [canEdit]="canEdit()"
+    [canDelete]="canDelete()"
+    (editRequested)="openEdit($event)"
+    (deleteRequested)="deletingUnidad.set($event)"
+  />
+</section>
+
+@if (editingModalOpen()) {
+  <app-unidad-medida-form-modal
+    [unidad]="editingUnidad()"
+    [busy]="facade.busy()"
+    [serverError]="facade.formError()"
+    (saveSubmitted)="onSave($event)"
+    (cancelled)="closeFormModal()"
+  />
+}
+
+@if (deletingUnidad(); as target) {
+  <div class="modal-backdrop">
+    <div class="modal" role="alertdialog" aria-modal="true">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-lg!">Eliminar unidad de medida</h2>
+        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="deletingUnidad.set(null)">✕</button>
+      </div>
+      <p class="mt-2 text-sm text-neutral-600">
+        ¿Seguro que deseas eliminar el registro #{{ target.id }} ({{ target.nombre }})? Esta acción
+        no se puede deshacer.
+      </p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button
+          type="button"
+          class="btn-pill btn-pill-outline"
+          (click)="deletingUnidad.set(null)"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn-pill btn-pill-danger-solid"
+          [disabled]="facade.busy()"
+          (click)="confirmDelete()"
+        >
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+}

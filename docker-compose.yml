@@ -1,0 +1,94 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: systemac-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-erp_db}
+      POSTGRES_USER: ${POSTGRES_USER:-user_erp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_dev_pass}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+    networks:
+      - systemac-net
+
+  authcheck-api:
+    build:
+      context: ./back-end/AuthCheck.Api
+      dockerfile: Dockerfile
+    container_name: systemac-authcheck-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-erp_db};Username=${POSTGRES_USER:-user_erp};Password=${POSTGRES_PASSWORD:-postgres_dev_pass}"
+      Jwt__Key: ${JWT_SIGNING_KEY:-0UdNaN4t3qmIneWPxs3lyyknzSNcHG5v/q6ZerCXAldq/PFStDx+GUHMEf34lj5QlACoy1fl+fE1n4f+oBhh9g==}
+      Jwt__Issuer: ${JWT_ISSUER:-https://localhost:7001}
+      Jwt__Audience: ${JWT_AUDIENCE:-https://localhost:7001}
+      Jwt__ExpireHours: ${JWT_EXPIRE_HOURS:-8}
+      Auth__RefreshTokenKey: ${AUTH_REFRESH_TOKEN_KEY:-B891054146FC20659F0D5977BBA66A0FD75C25C9F90D4C741F955785C2ECA0EB}
+      Auth__RefreshTokenDays: ${AUTH_REFRESH_TOKEN_DAYS:-7}
+      PurposeToken__Issuer: ${PURPOSE_TOKEN_ISSUER:-AuthCheck.Purpose}
+      PurposeToken__Audience: ${PURPOSE_TOKEN_AUDIENCE:-AuthCheck.Internal}
+      PurposeToken__Key: ${PURPOSE_TOKEN_KEY:-E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855}
+      FrontEndUrls__WebClient: ${FRONTEND_URL:-http://localhost:4200}
+    ports:
+      - "${AUTHCHECK_PORT:-5175}:8080"
+    networks:
+      - systemac-net
+
+  systemac-api:
+    build:
+      context: ./back-end/SystemAcApi
+      dockerfile: Dockerfile
+    container_name: systemac-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-erp_db};Username=${POSTGRES_USER:-user_erp};Password=${POSTGRES_PASSWORD:-postgres_dev_pass}"
+      Auth__Jwt__Issuer: ${JWT_ISSUER:-https://localhost:7001}
+      Auth__Jwt__Audience: ${JWT_AUDIENCE:-https://localhost:7001}
+      Auth__Jwt__SigningKey: ${JWT_SIGNING_KEY:-0UdNaN4t3qmIneWPxs3lyyknzSNcHG5v/q6ZerCXAldq/PFStDx+GUHMEf34lj5QlACoy1fl+fE1n4f+oBhh9g==}
+      Cors__AllowedOrigins__0: ${FRONTEND_URL:-http://localhost:4200}
+    ports:
+      - "${SYSTEMAC_PORT:-5186}:8080"
+    networks:
+      - systemac-net
+
+  frontend:
+    build:
+      context: ./front-end/system-ac
+      dockerfile: Dockerfile
+      args:
+        BUILD_CONFIGURATION: docker
+    container_name: systemac-frontend
+    restart: unless-stopped
+    depends_on:
+      - authcheck-api
+      - systemac-api
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    networks:
+      - systemac-net
+
+volumes:
+  postgres_data:
+
+networks:
+  systemac-net:
+    driver: bridge

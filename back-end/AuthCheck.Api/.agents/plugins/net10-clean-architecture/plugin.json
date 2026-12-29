@@ -1,0 +1,6 @@
+{
+  "name": "net10-clean-architecture",
+  "version": "1.0.0",
+  "description": "Plugin para la generación y mantenimiento de proyectos en .NET 10 usando Clean Architecture y UseCases.",
+  "author": "Xyz Systems Tech"
+}

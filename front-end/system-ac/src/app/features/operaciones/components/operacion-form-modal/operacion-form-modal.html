@@ -1,0 +1,52 @@
+<div class="modal-backdrop">
+  <form
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate
+  >
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="text-lg!">{{ operacion() === null ? 'Nuevo' : 'Editar' }} operación</h2>
+      <button type="button" class="icon-btn" aria-label="Cerrar" (click)="cancelled.emit()">✕</button>
+    </div>
+
+    <div class="stack mt-4">
+      <div>
+        <label class="label" for="f-codigo">Código</label>
+        <input
+          class="input"
+          id="f-codigo"
+          type="text"
+          formControlName="codigo"
+          [attr.aria-invalid]="form.controls.codigo.touched && form.controls.codigo.invalid"
+        />
+      </div>
+
+      <div>
+        <label class="label" for="f-nombre">Nombre</label>
+        <input
+          class="input"
+          id="f-nombre"
+          type="text"
+          formControlName="nombre"
+          [attr.aria-invalid]="form.controls.nombre.touched && form.controls.nombre.invalid"
+        />
+      </div>
+    </div>
+
+    @if (localError() || serverError(); as error) {
+      <p class="mt-4 rounded-sm bg-danger-50 px-3 py-2 text-sm text-danger-500" role="alert">
+        {{ error }}
+      </p>
+    }
+
+    <div class="mt-6 flex justify-end gap-2">
+      <button type="button" class="btn-pill btn-pill-outline" (click)="cancelled.emit()">
+        Cancelar
+      </button>
+      <button type="submit" class="btn-pill btn-pill-dark" [disabled]="busy()">Guardar</button>
+    </div>
+  </form>
+</div>

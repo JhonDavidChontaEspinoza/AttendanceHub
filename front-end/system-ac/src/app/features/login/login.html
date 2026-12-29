@@ -1,0 +1,86 @@
+<main class="grid min-h-dvh md:grid-cols-2">
+  <aside
+    class="hidden flex-col justify-between bg-linear-to-b from-secondary-50 via-secondary-300 to-secondary-500 p-gutter text-neutral-800 md:flex">
+    <p class="pt-section text-center font-script text-4xl lg:text-5xl">
+      Growth. Support. Community.
+    </p>
+    <p class="pb-section text-2xl font-bold tracking-wide text-white lg:text-4xl">
+      POTENTIAL UNLEASHED
+    </p>
+  </aside>
+
+  <section class="flex items-center justify-center p-gutter">
+    <form class="stack w-full max-w-sm" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <h1 class="text-center font-bold text-neutral-900 text-3xl mb-4">Iniciar sesión</h1>
+
+      <div
+        class="floating-input-field relative mt-2 px-3.5 py-3"
+        [class.is-invalid]="form.controls.username.touched && form.controls.username.invalid"
+      >
+        <label for="username" class="absolute -top-2.5 left-3 bg-white px-1 text-xs text-neutral-500 select-none">
+          Nombre de usuario o correo electrónico
+        </label>
+        <div class="flex items-center gap-3">
+          <svg [lucideIcon]="'user'" class="size-5 shrink-0 text-neutral-500" aria-hidden="true" />
+          <input
+            id="username"
+            type="text"
+            autocomplete="username"
+            formControlName="username"
+            class="w-full border-0 bg-transparent p-0 text-sm text-neutral-900 shadow-none outline-none ring-0 placeholder:text-neutral-400 focus:border-0 focus:shadow-none focus:outline-none focus:ring-0 focus-visible:shadow-none focus-visible:outline-none focus-visible:ring-0"
+            [attr.aria-invalid]="form.controls.username.touched && form.controls.username.invalid"
+          />
+        </div>
+      </div>
+
+      <div
+        class="floating-input-field relative mt-3 px-3.5 py-3"
+        [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid"
+      >
+        <label for="password" class="absolute -top-2.5 left-3 bg-white px-1 text-xs text-neutral-500 select-none">
+          Contraseña
+        </label>
+        <div class="flex items-center gap-3">
+          <svg [lucideIcon]="'lock'" class="size-5 shrink-0 text-neutral-500" aria-hidden="true" />
+          <input
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            autocomplete="current-password"
+            formControlName="password"
+            class="w-full border-0 bg-transparent p-0 text-sm text-neutral-900 shadow-none outline-none ring-0 placeholder:text-neutral-400 focus:border-0 focus:shadow-none focus:outline-none focus:ring-0 focus-visible:shadow-none focus-visible:outline-none focus-visible:ring-0"
+            [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+          />
+          <button
+            type="button"
+            class="flex items-center justify-center text-neutral-500 hover:text-neutral-800 transition-colors focus:outline-none focus:shadow-none focus-visible:outline-none focus-visible:shadow-none"
+            [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Ver contraseña'"
+            (click)="showPassword.set(!showPassword())"
+          >
+            <svg [lucideIcon]="showPassword() ? 'eye-off' : 'eye'" class="size-5 shrink-0" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      @if (error(); as message) {
+        <p class="rounded-sm bg-danger-50 px-3 py-2 text-sm text-danger-500" role="alert">
+          {{ message }}
+        </p>
+      }
+
+      <div class="flex justify-center mt-2">
+        <a class="link text-sm" href="#">¿Olvidaste tu contraseña?</a>
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-primary btn-block mt-3 flex items-center justify-center gap-2"
+        [disabled]="loading()"
+      >
+        <span>{{ loading() ? 'Ingresando…' : 'Iniciar sesión' }}</span>
+        @if (!loading()) {
+          <svg [lucideIcon]="'arrow-right'" class="size-4 shrink-0" aria-hidden="true" />
+        }
+      </button>
+    </form>
+  </section>
+</main>

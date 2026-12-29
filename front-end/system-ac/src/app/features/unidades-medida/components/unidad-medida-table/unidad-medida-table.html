@@ -1,0 +1,58 @@
+<div class="table-wrap mt-section">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Cód. SUNAT</th>
+        <th>Cód. Comercial</th>
+        <th>Nombre</th>
+        @if (canEdit() || canDelete()) {
+          <th class="text-right">Acciones</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of unidades(); track row.id) {
+        <tr>
+          <td>{{ row.id }}</td>
+          <td>{{ row.codigoSunat }}</td>
+          <td>{{ row.codigoComercial }}</td>
+          <td>{{ row.nombre }}</td>
+          @if (canEdit() || canDelete()) {
+            <td>
+              <div class="flex justify-end gap-2">
+                @if (canEdit()) {
+                  <button
+                    type="button"
+                    class="btn-pill btn-pill-outline"
+                    (click)="editRequested.emit(row)"
+                  >
+                    Editar
+                  </button>
+                }
+                @if (canDelete()) {
+                  <button
+                    type="button"
+                    class="btn-pill btn-pill-danger"
+                    (click)="deleteRequested.emit(row)"
+                  >
+                    Eliminar
+                  </button>
+                }
+              </div>
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td
+            [attr.colspan]="4 + (canEdit() || canDelete() ? 1 : 0)"
+            class="py-8! text-center text-neutral-500"
+          >
+            Sin registros
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

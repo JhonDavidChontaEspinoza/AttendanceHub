@@ -1,0 +1,62 @@
+<div class="table-wrap mt-section">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Operación</th>
+        <th>Comida</th>
+        <th>Monto (S/)</th>
+        <th>Vigente desde</th>
+        <th>Vigente hasta</th>
+        @if (canEdit() || canDelete()) {
+          <th class="text-right">Acciones</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of presupuestos(); track row.id) {
+        <tr>
+          <td>{{ row.id }}</td>
+          <td>{{ row.operacion }}</td>
+          <td>{{ row.tipoComida }}</td>
+          <td>{{ row.monto }}</td>
+          <td>{{ format(row.vigenteDesde) }}</td>
+          <td>{{ format(row.vigenteHasta) }}</td>
+          @if (canEdit() || canDelete()) {
+            <td>
+              <div class="flex justify-end gap-2">
+                @if (canEdit()) {
+                  <button
+                    type="button"
+                    class="btn-pill btn-pill-outline"
+                    (click)="editRequested.emit(row)"
+                  >
+                    Editar
+                  </button>
+                }
+                @if (canDelete()) {
+                  <button
+                    type="button"
+                    class="btn-pill btn-pill-danger"
+                    (click)="deleteRequested.emit(row)"
+                  >
+                    Eliminar
+                  </button>
+                }
+              </div>
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td
+            [attr.colspan]="6 + (canEdit() || canDelete() ? 1 : 0)"
+            class="py-8! text-center text-neutral-500"
+          >
+            Sin registros
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

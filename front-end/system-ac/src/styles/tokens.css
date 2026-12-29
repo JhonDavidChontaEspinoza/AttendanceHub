@@ -1,0 +1,199 @@
+/*
+ * Design tokens. Tailwind v4 genera utilidades a partir de @theme
+ * (bg-primary-600, text-secondary-500, rounded-md, shadow-card, etc.).
+ *
+ * Breakpoints (mobile-first):
+ *   base  < 640px   móvil
+ *   sm    ≥ 640px   móvil grande
+ *   md    ≥ 768px   tablet
+ *   lg    ≥ 1024px  laptop / tablet horizontal
+ *   xl    ≥ 1280px  desktop
+ *   2xl   ≥ 1536px  desktop grande
+ */
+@theme {
+  --breakpoint-xs: 22.5rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+
+  /* Primary: azul del botón "Iniciar sesión" */
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-200: #bfdbfe;
+  --color-primary-300: #93c5fd;
+  --color-primary-400: #4f9cf0;
+  --color-primary-500: #2584de;
+  --color-primary-600: #1673d0;
+  --color-primary-700: #115cab;
+  --color-primary-800: #124c8a;
+  --color-primary-900: #143f70;
+  --color-primary-950: #0d2747;
+
+  /* Secondary: verde azulado del panel lateral */
+  --color-secondary-50: #f0f9f9;
+  --color-secondary-100: #d9f0f0;
+  --color-secondary-200: #b5e0e1;
+  --color-secondary-300: #86c9cb;
+  --color-secondary-400: #5aadb0;
+  --color-secondary-500: #439397;
+  --color-secondary-600: #387880;
+  --color-secondary-700: #326169;
+  --color-secondary-800: #2f5057;
+  --color-secondary-900: #2b444b;
+  --color-secondary-950: #182b31;
+
+  /* Neutros: gris pizarra del logotipo */
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #f7f8f9;
+  --color-neutral-100: #eef0f2;
+  --color-neutral-200: #dde1e5;
+  --color-neutral-300: #c3c9cf;
+  --color-neutral-400: #9aa3ac;
+  --color-neutral-500: #6f7a85;
+  --color-neutral-600: #55606b;
+  --color-neutral-700: #3f4851;
+  --color-neutral-800: #323a42;
+  --color-neutral-900: #232930;
+  --color-neutral-950: #14181c;
+
+  /* Acentos del logo (úsalos con moderación) */
+  --color-accent-orange: #f08a24;
+  --color-accent-green: #5cae3d;
+
+  /* Estados */
+  --color-success-500: #2e9e5b;
+  --color-success-50: #ecf8f1;
+  --color-warning-500: #e8a317;
+  --color-warning-50: #fef6e3;
+  --color-danger-500: #d93c3c;
+  --color-danger-50: #fdeeee;
+  --color-info-500: #2584de;
+  --color-info-50: #eff6ff;
+
+  /* Superficies y texto semánticos */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f7f8f9;
+  --color-border: #dde1e5;
+  --color-text: #232930;
+  --color-text-muted: #6f7a85;
+
+  --font-sans: "Roboto", "Inter", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-display: "Montserrat", var(--font-sans);
+  --font-script: "Dancing Script", cursive;
+
+  /* Escala tipográfica fija; la responsividad va en las variables --fs-* */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+
+  --shadow-card: 0 1px 2px rgb(20 24 28 / 0.06), 0 2px 8px rgb(20 24 28 / 0.06);
+  --shadow-popover: 0 8px 24px rgb(20 24 28 / 0.14);
+  --shadow-focus: 0 0 0 3px rgb(22 115 208 / 0.35);
+}
+
+/*
+ * Tokens responsivos homologados. Cambian por breakpoint y se consumen
+ * con utilidades como p-gutter, gap-section, h-control o max-w-content.
+ * Base de espaciado: 4px (Tailwind --spacing: 0.25rem).
+ */
+@theme inline {
+  --spacing-gutter: var(--gutter);
+  --spacing-section: var(--section-gap);
+  --spacing-stack: var(--stack-gap);
+  --spacing-card: var(--card-padding);
+  --spacing-control: var(--control-height);
+  --container-content: var(--content-max);
+}
+
+:root {
+  /* Móvil (< 640px) */
+  --gutter: 1rem;
+  --section-gap: 1.5rem;
+  --stack-gap: 0.75rem;
+  --card-padding: 1rem;
+  --control-height: 2.75rem; /* 44px: objetivo táctil mínimo */
+  --content-max: 100%;
+  --sidebar-width: 0rem;
+  --header-height: 3.5rem;
+
+  --fs-h1: 1.75rem;
+  --fs-h2: 1.5rem;
+  --fs-h3: 1.25rem;
+  --fs-body: 1rem;
+  --fs-caption: 0.8125rem;
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --gutter: 1.5rem;
+    --section-gap: 2rem;
+    --card-padding: 1.25rem;
+    --content-max: 40rem;
+  }
+}
+
+/* Tablet */
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 2rem;
+    --section-gap: 2.5rem;
+    --stack-gap: 1rem;
+    --card-padding: 1.5rem;
+    --control-height: 2.5rem;
+    --content-max: 48rem;
+    --header-height: 4rem;
+
+    --fs-h1: 2rem;
+    --fs-h2: 1.625rem;
+    --fs-h3: 1.375rem;
+  }
+}
+
+/* Laptop */
+@media (min-width: 64rem) {
+  :root {
+    --gutter: 2.5rem;
+    --section-gap: 3rem;
+    --content-max: 64rem;
+    --sidebar-width: 16rem;
+
+    --fs-h1: 2.25rem;
+    --fs-h2: 1.75rem;
+    --fs-h3: 1.5rem;
+  }
+}
+
+/* Desktop */
+@media (min-width: 80rem) {
+  :root {
+    --gutter: 3rem;
+    --section-gap: 4rem;
+    --card-padding: 2rem;
+    --control-height: 2.5rem;
+    --content-max: 80rem;
+  }
+}
+
+/* Desktop grande */
+@media (min-width: 96rem) {
+  :root {
+    --content-max: 90rem;
+    --fs-h1: 2.5rem;
+  }
+}

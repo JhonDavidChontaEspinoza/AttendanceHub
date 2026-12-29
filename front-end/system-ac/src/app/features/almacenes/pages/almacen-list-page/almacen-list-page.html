@@ -1,0 +1,72 @@
+<h1 class="text-2xl!">Mantenimiento de almacenes</h1>
+<p class="mt-1 text-sm text-neutral-500">Gestiona almacenes y sus ubicaciones internas.</p>
+
+@if (facade.pageError(); as error) {
+  <p
+    class="mt-section rounded-lg border border-danger-500 bg-danger-50 p-4 text-sm text-danger-500"
+    role="alert"
+  >
+    {{ error }}
+  </p>
+}
+
+<section class="card mt-section">
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="text-base!">Almacenes</h2>
+    @if (canCreate()) {
+      <button type="button" class="btn-pill btn-pill-dark" (click)="openNew()">
+        Nuevo almacén
+      </button>
+    }
+  </div>
+
+  <app-almacen-table
+    [almacenes]="facade.almacenes()"
+    [canEdit]="canEdit()"
+    [canDelete]="canDelete()"
+    (editRequested)="openEdit($event)"
+    (deleteRequested)="deletingAlmacen.set($event)"
+  />
+</section>
+
+@if (editingModalOpen()) {
+  <app-almacen-form-modal
+    [almacen]="editingAlmacen()"
+    [busy]="facade.busy()"
+    [serverError]="facade.formError()"
+    (saveSubmitted)="onSave($event)"
+    (cancelled)="closeFormModal()"
+  />
+}
+
+@if (deletingAlmacen(); as target) {
+  <div class="modal-backdrop">
+    <div class="modal" role="alertdialog" aria-modal="true">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-lg!">Eliminar almacén</h2>
+        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="deletingAlmacen.set(null)">✕</button>
+      </div>
+      <p class="mt-2 text-sm text-neutral-600">
+        ¿Seguro que deseas eliminar el registro #{{ target.id }} ({{ target.nombre }})? Esta acción
+        no se puede deshacer.
+      </p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button
+          type="button"
+          class="btn-pill btn-pill-outline"
+          (click)="deletingAlmacen.set(null)"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn-pill btn-pill-danger-solid"
+          [disabled]="facade.busy()"
+          (click)="confirmDelete()"
+        >
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+}

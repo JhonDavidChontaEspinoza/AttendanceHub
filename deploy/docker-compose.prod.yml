@@ -1,0 +1,113 @@
+# ==============================================================================
+# AttendanceHub - Producción (Coolify)
+# ==============================================================================
+# En Coolify:
+#   - Base Directory: /
+#   - Docker Compose Location: /deploy/docker-compose.prod.yml
+#   - Asignar el dominio público al servicio `frontend` (puerto 80).
+#     Nginx en `frontend` hace proxy interno de `/api/` -> `authcheck-api:8080`
+#     y `/api/v1/` -> `systemac-api:8080` (usando BUILD_CONFIGURATION=docker).
+#   - Configurar las variables requeridas en la pestaña Environment Variables
+#     de Coolify (ver deploy/.env.example).
+# ==============================================================================
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-erp_db}
+      POSTGRES_USER: ${POSTGRES_USER:-user_erp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Coolify environment}
+    expose:
+      - "5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER:-user_erp}\" -d \"$${POSTGRES_DB:-erp_db}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+    networks:
+      - systemac-net
+
+  authcheck-api:
+    build:
+      context: ../back-end/AuthCheck.Api
+      dockerfile: Dockerfile
+      args:
+        BUILD_CONFIGURATION: Release
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: http://+:8080
+      PORT: 8080
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-erp_db};Username=${POSTGRES_USER:-user_erp};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Coolify environment}"
+      Jwt__Key: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in Coolify environment}
+      Jwt__Issuer: ${JWT_ISSUER:?Set JWT_ISSUER in Coolify environment}
+      Jwt__Audience: ${JWT_AUDIENCE:?Set JWT_AUDIENCE in Coolify environment}
+      Jwt__ExpireHours: ${JWT_EXPIRE_HOURS:-8}
+      Auth__RefreshTokenKey: ${AUTH_REFRESH_TOKEN_KEY:?Set AUTH_REFRESH_TOKEN_KEY in Coolify environment}
+      Auth__RefreshTokenDays: ${AUTH_REFRESH_TOKEN_DAYS:-7}
+      PurposeToken__Issuer: ${PURPOSE_TOKEN_ISSUER:-AuthCheck.Purpose}
+      PurposeToken__Audience: ${PURPOSE_TOKEN_AUDIENCE:-AuthCheck.Internal}
+      PurposeToken__Key: ${PURPOSE_TOKEN_KEY:?Set PURPOSE_TOKEN_KEY in Coolify environment}
+      FrontEndUrls__WebClient: ${FRONTEND_URL:?Set FRONTEND_URL in Coolify environment}
+      Mailjet__ApiKey: ${MAILJET_API_KEY:-}
+      Mailjet__ApiSecret: ${MAILJET_API_SECRET:-}
+      Mailjet__FromEmail: ${MAILJET_FROM_EMAIL:-}
+      Mailjet__FromName: ${MAILJET_FROM_NAME:-AttendanceHub}
+    expose:
+      - "8080"
+    networks:
+      - systemac-net
+
+  systemac-api:
+    build:
+      context: ../back-end/SystemAcApi
+      dockerfile: Dockerfile
+      args:
+        BUILD_CONFIGURATION: Release
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: http://+:8080
+      PORT: 8080
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-erp_db};Username=${POSTGRES_USER:-user_erp};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Coolify environment}"
+      Auth__Jwt__Issuer: ${JWT_ISSUER:?Set JWT_ISSUER in Coolify environment}
+      Auth__Jwt__Audience: ${JWT_AUDIENCE:?Set JWT_AUDIENCE in Coolify environment}
+      Auth__Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in Coolify environment}
+      Cors__AllowedOrigins__0: ${FRONTEND_URL:?Set FRONTEND_URL in Coolify environment}
+    expose:
+      - "8080"
+    networks:
+      - systemac-net
+
+  frontend:
+    build:
+      context: ../front-end/system-ac
+      dockerfile: Dockerfile
+      args:
+        BUILD_CONFIGURATION: ${FRONTEND_BUILD_CONFIGURATION:-docker}
+    restart: unless-stopped
+    depends_on:
+      - authcheck-api
+      - systemac-api
+    expose:
+      - "80"
+    networks:
+      - systemac-net
+
+volumes:
+  postgres_data:
+
+networks:
+  systemac-net:
+    driver: bridge

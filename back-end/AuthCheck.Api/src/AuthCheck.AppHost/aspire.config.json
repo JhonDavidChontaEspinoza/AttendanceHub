@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "AuthCheck.AppHost.csproj"
+  }
+}

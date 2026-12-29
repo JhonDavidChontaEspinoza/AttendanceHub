@@ -1,0 +1,27 @@
+using Microsoft.EntityFrameworkCore;
+using MinimalCqrs;
+using SystemAcApi.Common.Authentication;
+using SystemAcApi.Infrastructure.Persistence;
+
+namespace SystemAcApi.Features.Productos.Delete;
+
+public sealed class Handler(AppDbContext dbContext, ICurrentUserService? currentUser = null) : Handler<Command, Response>
+{
+    public override async Task<IHandlerResponse<Response>> ExecuteAsync(Command command, CancellationToken ct)
+    {
+        var entity = await dbContext.Productos.FirstOrDefaultAsync(x => x.Id == command.Id, ct);
+        if (entity is null)
+        {
+            return Error("Producto no encontrado.");
+        }
+
+        var userName = currentUser?.UserName;
+        entity.Activo = false;
+        entity.ModificadoEn = DateTime.UtcNow;
+        entity.ModificadoPor = !string.IsNullOrWhiteSpace(userName) ? userName : "system";
+
+        await dbContext.SaveChangesAsync(ct);
+
+        return Success(new Response(true));
+    }
+}

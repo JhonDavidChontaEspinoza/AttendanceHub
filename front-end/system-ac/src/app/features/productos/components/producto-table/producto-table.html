@@ -1,0 +1,95 @@
+<div class="table-wrap mt-section">
+  <table class="table">
+    <thead>
+      @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
+        <tr>
+          @for (header of headerGroup.headers; track header.id) {
+            <th [class.text-right]="header.column.id === 'acciones'">
+              {{ header.column.columnDef.header }}
+            </th>
+          }
+        </tr>
+      }
+    </thead>
+    <tbody>
+      @for (row of table.getRowModel().rows; track row.id) {
+        <tr>
+          @for (cell of row.getAllCells(); track cell.id) {
+            @if (cell.column.id === 'acciones') {
+              <td>
+                <div class="flex justify-end gap-2">
+                  @if (canEdit()) {
+                    <button
+                      type="button"
+                      class="btn-pill btn-pill-outline"
+                      (click)="editRequested.emit(row.original)"
+                    >
+                      Editar
+                    </button>
+                  }
+                  @if (canDelete()) {
+                    <button
+                      type="button"
+                      class="btn-pill btn-pill-danger"
+                      (click)="deleteRequested.emit(row.original)"
+                    >
+                      Eliminar
+                    </button>
+                  }
+                </div>
+              </td>
+            } @else {
+              <td>{{ cell.getValue() }}</td>
+            }
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td
+            [attr.colspan]="columns().length"
+            class="py-8! text-center text-neutral-500"
+          >
+            Sin registros
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-600">
+  <span>{{ summary() }}</span>
+  @if (effectiveTotal() > 0) {
+    <div class="flex flex-wrap items-center gap-2">
+      <label for="producto-page-size">Filas</label>
+      <select
+        id="producto-page-size"
+        class="input w-20"
+        [value]="effectivePagination().pageSize"
+        [disabled]="loading()"
+        (change)="changePageSize($event)"
+      >
+        @for (size of pageSizes; track size) {
+          <option [value]="size" [selected]="size === effectivePagination().pageSize">{{ size }}</option>
+        }
+      </select>
+      <button
+        type="button"
+        class="btn-pill btn-pill-outline"
+        [disabled]="!table.getCanPreviousPage() || loading()"
+        (click)="table.previousPage()"
+      >
+        Anterior
+      </button>
+      <span>Página {{ effectivePagination().pageIndex + 1 }} de {{ table.getPageCount() || 1 }}</span>
+      <button
+        type="button"
+        class="btn-pill btn-pill-outline"
+        [disabled]="!table.getCanNextPage() || loading()"
+        (click)="table.nextPage()"
+      >
+        Siguiente
+      </button>
+    </div>
+  }
+</div>

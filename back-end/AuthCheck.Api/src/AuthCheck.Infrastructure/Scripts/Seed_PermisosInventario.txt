@@ -1,0 +1,19 @@
+INSERT INTO "Permission" ("KeyName","Icon","ControlType","Path","Order","ParentId","TenantId","Translations") VALUES
+	 ('shared_sidebar_label.brands',NULL,'menu-left','/inventario/marcas',4,1002,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "Brands", "es": "Marcas"}'),
+	 ('shared_sidebar_label.sunat_units',NULL,'menu-left','/inventario/unidades-sunat',5,1002,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "SUNAT Units", "es": "Unidades SUNAT"}'),
+	 ('shared_sidebar_label.unspsc_codes',NULL,'menu-left','/inventario/unspsc-codes',6,1002,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "UNSPSC Codes", "es": "Códigos UNSPSC"}'),
+	 ('shared_sidebar_label.products',NULL,'menu-left','/inventario/productos',7,1002,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "Products", "es": "Productos"}'),
+	 ('shared_sidebar_label.stock_policies',NULL,'menu-left','/inventario/politicas-stock',8,1002,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "Stock Policies", "es": "Políticas de stock"}'),
+	 ('shared_sidebar_label.operational_stock',NULL,'menu-left','/inventario/stock-operativo',9,1002,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "Operational Stock", "es": "Stock operativo"}'),
+	 ('shared_sidebar_label.inventory_movements',NULL,'menu-left','/inventario/movimientos',10,1002,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "Inventory Movements", "es": "Movimientos de inventario"}'),
+	 ('shared_sidebar_label.audit_kardex',NULL,'menu-left','/inventario/auditoria-kardex',11,1002,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "Audit and Kardex", "es": "Auditoría y kardex"}'),
+	 ('shared_sidebar_label.administration','users','menu-left','#',3,NULL,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "Administration", "es": "Administración"}'),
+	 ('shared_sidebar_label.users',NULL,'menu-left','/administracion/usuarios',1,1014,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "Users", "es": "Usuarios"}');
+INSERT INTO "Permission" ("KeyName","Icon","ControlType","Path","Order","ParentId","TenantId","Translations") VALUES
+	 ('shared_sidebar_label.roles',NULL,'menu-left','/administracion/roles',2,1014,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "Roles", "es": "Roles"}'),
+	 ('shared_sidebar_label.permissions',NULL,'menu-left','/administracion/permisos',3,1014,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "Permissions", "es": "Permisos"}'),
+	 ('shared_sidebar_label.warehouses',NULL,'menu-left','/inventario/almacenes',1,1002,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "Warehouses", "es": "Almacenes"}'),
+	 ('shared_sidebar_label.dashboard','LayoutDashboard','menu-left','/dashboard',1,NULL,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "Dashboard", "es": "Tablero"}'),
+	 ('shared_sidebar_label.inventory','package','menu-left','#',2,NULL,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "Inventory", "es": "Inventario"}'),
+	 ('shared_sidebar_label.categories',NULL,'menu-left','/inventario/categorias',2,1002,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "Categories", "es": "Categorías"}'),
+	 ('shared_sidebar_label.subcategories',NULL,'menu-left','/inventario/subcategorias',3,1002,'7a1d5b3c-9e44-42d7-a7f1-2d8f6c9e5b22'::uuid,'{"en": "Subcategories", "es": "Subcategorías"}');

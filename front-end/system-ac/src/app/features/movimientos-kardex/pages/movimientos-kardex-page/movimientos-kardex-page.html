@@ -1,0 +1,252 @@
+<h1 class="text-2xl!">Movimientos, Kardex y listas de precio</h1>
+<p class="mt-1 text-sm text-neutral-500">
+  Registra movimientos y consulta los endpoints de inventario disponibles en el backend.
+</p>
+
+@if (movementError()) {
+  <p class="mt-section whitespace-pre-line rounded-lg border border-danger-500 bg-danger-50 p-4 text-sm text-danger-500" role="alert">{{ movementError() }}</p>
+}
+
+<div class="operations-tabs mt-section" role="tablist" aria-label="Opciones de inventario" (keydown)="onTabKeydown($event)">
+  <button
+    type="button"
+    id="tab-movements"
+    class="operations-tab"
+    role="tab"
+    aria-controls="panel-movements"
+    [attr.aria-selected]="activeTab() === 'movements'"
+    [attr.tabindex]="activeTab() === 'movements' ? 0 : -1"
+    (click)="selectTab('movements')"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M7 7h11l-3-3m3 3-3 3M17 17H6l3 3m-3-3 3-3" />
+    </svg>
+    <span>Movimientos</span>
+  </button>
+  <button
+    type="button"
+    id="tab-kardex"
+    class="operations-tab"
+    role="tab"
+    aria-controls="panel-kardex"
+    [attr.aria-selected]="activeTab() === 'kardex'"
+    [attr.tabindex]="activeTab() === 'kardex' ? 0 : -1"
+    (click)="selectTab('kardex')"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" />
+    </svg>
+    <span>Kardex</span>
+  </button>
+  <button
+    type="button"
+    id="tab-period"
+    class="operations-tab"
+    role="tab"
+    aria-controls="panel-period"
+    [attr.aria-selected]="activeTab() === 'period'"
+    [attr.tabindex]="activeTab() === 'period' ? 0 : -1"
+    (click)="selectTab('period')"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M16 3v4M8 3v4M3 10h18" />
+    </svg>
+    <span>Cierre de periodo</span>
+  </button>
+</div>
+
+@if (activeTab() === 'movements') {
+<section class="card mt-section" id="panel-movements" role="tabpanel" aria-labelledby="tab-movements" tabindex="0">
+  <h2 class="text-base!">Registrar movimiento</h2>
+  <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div>
+      <label class="label" for="movement-kind">Tipo</label>
+      <app-select
+        id="movement-kind"
+        [value]="movementKind()"
+        [options]="movementKindOptions"
+        (selectionChange)="onMovementKindChange($event)"
+      />
+    </div>
+    <div>
+      <label class="label" for="movement-date">Fecha</label>
+      <input id="movement-date" class="input" type="datetime-local" [value]="movementDate()" (input)="setMovementDate($event)" />
+    </div>
+    <div>
+      <label class="label" for="movement-document">Documento</label>
+      <input id="movement-document" class="input" [value]="document()" (input)="setDocument($event)" />
+    </div>
+    <div>
+      <label class="label" for="movement-warehouse">{{ movementKind() === 'transferencia' ? 'Almacén de origen' : 'Almacén' }}</label>
+      <app-select
+        id="movement-warehouse"
+        placeholder="Seleccione…"
+        [value]="warehouseId()"
+        [options]="warehouseOptions()"
+        (selectionChange)="warehouseId.set($event)"
+      />
+    </div>
+    @if (movementKind() === 'transferencia') {
+      <div>
+        <label class="label" for="movement-destination">Almacén de destino</label>
+        <app-select
+          id="movement-destination"
+          placeholder="Seleccione…"
+          [value]="destinationWarehouseId()"
+          [options]="warehouseOptions()"
+          (selectionChange)="destinationWarehouseId.set($event)"
+        />
+      </div>
+    }
+    @if (movementKind() === 'ajuste') {
+      <label class="flex items-center gap-2 text-sm text-neutral-700">
+        <input type="checkbox" class="size-4 accent-primary-600" [checked]="isAdjustmentEntry()" (change)="setAdjustmentDirection($event)" />
+        El ajuste es una entrada
+      </label>
+    }
+  </div>
+
+  <div class="mt-5 flex items-center justify-between gap-3">
+    <h3 class="text-sm!">Productos</h3>
+    <button type="button" class="btn-pill btn-pill-outline" (click)="addMovementLine()">Agregar producto</button>
+  </div>
+  <div class="table-wrap mt-3">
+    <table class="table min-w-[700px]">
+      <thead>
+        <tr><th>Producto</th><th>Cantidad</th>@if (movementKind() !== 'transferencia') { <th>Costo unitario</th> }<th></th></tr>
+      </thead>
+      <tbody>
+        @for (line of movementLines(); track line.id) {
+          <tr>
+            <td>
+              <app-autocomplete
+                class="min-w-56 block"
+                [attr.aria-label]="'Producto ' + line.id"
+                placeholder="Buscar producto…"
+                [value]="line.productId"
+                [options]="productOptions()"
+                [loading]="productSearching()"
+                [maxItems]="25"
+                (queryChange)="onProductSearch($event)"
+                (selectionChange)="updateLineProductId(line.id, $event)"
+              />
+            </td>
+            <td><input class="input min-w-28" [attr.aria-label]="'Cantidad ' + line.id" type="number" min="0.01" step="0.01" [value]="line.quantity ?? ''" (input)="updateMovementLine(line.id, 'quantity', $event)" /></td>
+            @if (movementKind() !== 'transferencia') {
+              <td><input class="input min-w-32" [attr.aria-label]="'Costo unitario ' + line.id" type="number" min="0" step="0.01" [value]="line.unitCost ?? ''" (input)="updateMovementLine(line.id, 'unitCost', $event)" /></td>
+            }
+            <td><button type="button" class="btn-pill btn-pill-danger" (click)="removeMovementLine(line.id)">Quitar</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="mt-4 flex justify-end">
+    <button type="button" class="btn-pill btn-pill-dark" [disabled]="movementSaving()" (click)="saveMovement()">
+      {{ movementSaving() ? 'Registrando…' : 'Registrar movimiento' }}
+    </button>
+  </div>
+  @if (movementSuccess()) {
+    <p class="mt-4 rounded-lg border border-success-500 bg-success-50 p-3 text-sm text-success-500" role="status">
+      {{ movementSuccess() }}
+    </p>
+  }
+</section>
+}
+
+@if (activeTab() === 'kardex') {
+<section class="card mt-section" id="panel-kardex" role="tabpanel" aria-labelledby="tab-kardex" tabindex="0">
+  <h2 class="text-base!">Consulta de Kardex</h2>
+  <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div>
+      <label class="label" for="report-kind">Reporte</label>
+      <app-select
+        id="report-kind"
+        [value]="reportKind()"
+        [options]="reportKindOptions"
+        (selectionChange)="onReportKindChange($event)"
+      />
+    </div>
+    <div>
+      <label class="label" for="filter-warehouse">Almacén</label>
+      <app-select
+        id="filter-warehouse"
+        placeholder="Todos"
+        [clearable]="true"
+        [value]="filterWarehouseId()"
+        [options]="warehouseOptions()"
+        (selectionChange)="filterWarehouseId.set($event)"
+      />
+    </div>
+    <div>
+      <label class="label" for="filter-product">Producto</label>
+      <app-autocomplete
+        id="filter-product"
+        placeholder="Todos"
+        [clearable]="true"
+        [value]="filterProductId()"
+        [options]="productOptions()"
+        [loading]="productSearching()"
+        [maxItems]="25"
+        (queryChange)="onProductSearch($event)"
+        (selectionChange)="filterProductId.set($event)"
+      />
+    </div>
+    <div>
+      <label class="label" for="filter-from">Desde</label>
+      <app-date-picker
+        id="filter-from"
+        placeholder="DD/MM/YYYY"
+        [clearable]="true"
+        [value]="filterFrom()"
+        (dateChange)="onFilterFromChange($event)"
+      />
+    </div>
+    <div>
+      <label class="label" for="filter-to">Hasta</label>
+      <app-date-picker
+        id="filter-to"
+        placeholder="DD/MM/YYYY"
+        [clearable]="true"
+        [value]="filterTo()"
+        (dateChange)="onFilterToChange($event)"
+      />
+    </div>
+  </div>
+  <div class="mt-4 flex flex-wrap justify-end gap-2">
+    <button type="button" class="btn-pill btn-pill-dark" [disabled]="reportLoading()" (click)="loadReport()">
+      {{ reportLoading() ? 'Consultando…' : 'Consultar' }}
+    </button>
+  </div>
+  @if (reportError()) {
+    <p class="mt-4 text-sm text-danger-500" role="alert">{{ reportError() }}</p>
+  }
+  @if (reportRows(); as rows) {
+    <div class="mt-4">
+      <app-kardex-table
+        [reportKind]="reportKind()"
+        [rows]="rows"
+        [total]="reportTotal()"
+        [pageIndex]="reportPageIndex()"
+        [pageSize]="reportPageSize()"
+        [paged]="reportPaged()"
+        [loading]="reportLoading()"
+        (paginationChange)="changeReportPage($event)"
+      />
+    </div>
+  }
+</section>
+}
+
+@if (activeTab() === 'period') {
+  <app-periodo-cierre-panel
+    [year]="periodYear()"
+    [month]="periodMonth()"
+    [error]="periodError()"
+    [message]="periodMessage()"
+    (yearChange)="setPeriodYear($event)"
+    (monthChange)="setPeriodMonth($event)"
+    (closeRequested)="closePeriod()"
+  />
+}

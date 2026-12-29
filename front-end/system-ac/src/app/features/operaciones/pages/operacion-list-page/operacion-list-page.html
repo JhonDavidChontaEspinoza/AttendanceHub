@@ -1,0 +1,74 @@
+<h1 class="text-2xl!">Mantenimiento de operaciones</h1>
+<p class="mt-1 text-sm text-neutral-500">
+  Operaciones y campamentos que solicitan requisiciones.
+</p>
+
+@if (facade.pageError(); as error) {
+  <p
+    class="mt-section rounded-lg border border-danger-500 bg-danger-50 p-4 text-sm text-danger-500"
+    role="alert"
+  >
+    {{ error }}
+  </p>
+}
+
+<section class="card mt-section">
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="text-base!">Operaciones / campamentos</h2>
+    @if (canCreate()) {
+      <button type="button" class="btn-pill btn-pill-dark" (click)="openNew()">
+        Nuevo operación
+      </button>
+    }
+  </div>
+
+  <app-operacion-table
+    [operaciones]="facade.operaciones()"
+    [canEdit]="canEdit()"
+    [canDelete]="canDelete()"
+    (editRequested)="openEdit($event)"
+    (deleteRequested)="deletingOperacion.set($event)"
+  />
+</section>
+
+@if (editingModalOpen()) {
+  <app-operacion-form-modal
+    [operacion]="editingOperacion()"
+    [busy]="facade.busy()"
+    [serverError]="facade.formError()"
+    (saveSubmitted)="onSave($event)"
+    (cancelled)="closeFormModal()"
+  />
+}
+
+@if (deletingOperacion(); as target) {
+  <div class="modal-backdrop">
+    <div class="modal" role="alertdialog" aria-modal="true">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-lg!">Eliminar operación</h2>
+        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="deletingOperacion.set(null)">✕</button>
+      </div>
+      <p class="mt-2 text-sm text-neutral-600">
+        ¿Seguro que deseas eliminar el registro #{{ target.id }} ({{ target.nombre }})? Esta acción
+        no se puede deshacer.
+      </p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button
+          type="button"
+          class="btn-pill btn-pill-outline"
+          (click)="deletingOperacion.set(null)"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn-pill btn-pill-danger-solid"
+          [disabled]="facade.busy()"
+          (click)="confirmDelete()"
+        >
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,124 @@
+<div class="modal-backdrop">
+  <div
+    class="modal max-w-xl!"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg! font-semibold">Importar Kardex Valorizado</h2>
+      <button
+        type="button"
+        class="icon-btn"
+        aria-label="Cerrar"
+        (click)="closed.emit()"
+      >
+        ✕
+      </button>
+    </div>
+
+    <p class="mt-2 text-sm text-neutral-600">
+      Carga el archivo Excel (<code class="rounded bg-neutral-100 px-1 text-xs">.xlsx</code> /
+      <code class="rounded bg-neutral-100 px-1 text-xs">.csv</code>) del cliente. Esta operación
+      registrará los productos, creará las unidades de medida faltantes y generará el movimiento de
+      entrada para el saldo inicial.
+    </p>
+
+    <div class="mt-4 space-y-4">
+      <div>
+        <label class="label" for="import-file">Archivo Excel / CSV</label>
+        <input
+          id="import-file"
+          type="file"
+          accept=".xlsx, .xls, .csv"
+          class="input cursor-pointer"
+          [disabled]="importParsing() || importSaving()"
+          (change)="onFileSelected($event)"
+        />
+      </div>
+
+      @if (importParsing()) {
+        <p class="text-sm text-neutral-500 italic">Analizando archivo Excel...</p>
+      }
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="label" for="import-date">Fecha saldo inicial</label>
+          <input
+            id="import-date"
+            type="date"
+            class="input"
+            [value]="importDate()"
+            [disabled]="importSaving()"
+            (input)="setImportDate($event)"
+          />
+        </div>
+        <div>
+          <label class="label" for="import-doc">N° Documento</label>
+          <input
+            id="import-doc"
+            type="text"
+            class="input"
+            [value]="importDocument()"
+            [disabled]="importSaving()"
+            (input)="setImportDocument($event)"
+          />
+        </div>
+      </div>
+
+      @if (importParsed(); as info) {
+        <div class="rounded-lg border border-neutral-200 bg-neutral-50 p-4 text-sm">
+          <h3 class="mb-2 font-semibold text-neutral-800">Resumen detectado:</h3>
+          <ul class="space-y-1 text-neutral-700">
+            <li>• <strong>Total de productos:</strong> {{ info.totalProductos }}</li>
+            <li>• <strong>Con stock inicial:</strong> {{ info.totalConStock }}</li>
+            <li>
+              • <strong>Sin stock inicial:</strong> {{ info.totalSinStock }} (precio ref: S/ 1.00)
+            </li>
+            <li class="mt-2 border-t border-neutral-200 pt-2 text-base font-semibold text-primary-700">
+              • Valorización Total Inicial: S/
+              {{
+                info.totalValorizado.toLocaleString('es-PE', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })
+              }}
+            </li>
+          </ul>
+        </div>
+      }
+
+      @if (importError(); as err) {
+        <p class="rounded bg-danger-50 p-3 text-sm text-danger-500" role="alert">{{ err }}</p>
+      }
+
+      @if (importSuccess(); as msg) {
+        <p class="rounded bg-success-50 p-3 text-sm text-success-700" role="status">
+          ✅ {{ msg }}
+        </p>
+      }
+    </div>
+
+    <div class="mt-6 flex justify-end gap-2">
+      <button
+        type="button"
+        class="btn-pill btn-pill-outline"
+        [disabled]="importSaving()"
+        (click)="closed.emit()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn-pill btn-pill-dark"
+        [disabled]="!importParsed() || importSaving() || importParsing()"
+        (click)="executeImport()"
+      >
+        @if (importSaving()) {
+          Importando...
+        } @else {
+          Confirmar e importar
+        }
+      </button>
+    </div>
+  </div>
+</div>

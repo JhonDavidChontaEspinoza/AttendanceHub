@@ -1,0 +1,94 @@
+{
+  "items": [
+    {
+      "label": "Dashboard",
+      "route": "/dashboard",
+      "icon": "layout-dashboard",
+      "actions": []
+    },
+    {
+      "label": "Inventario",
+      "icon": "boxes",
+      "children": [
+        {
+          "label": "Almacenes",
+          "route": "/inventario/almacenes",
+          "icon": "warehouse",
+          "actions": ["nuevo", "editar", "eliminar"]
+        },
+        {
+          "label": "Categorías",
+          "route": "/inventario/categorias",
+          "icon": "tags",
+          "actions": ["nuevo", "editar", "eliminar"]
+        },
+        {
+          "label": "Productos",
+          "route": "/inventario/productos",
+          "icon": "package",
+          "actions": ["nuevo", "editar", "eliminar"]
+        },
+        {
+          "label": "Requisición de insumos",
+          "route": "/inventario/requisicion-insumos",
+          "icon": "clipboard-list",
+          "actions": ["nuevo"]
+        },
+        {
+          "label": "Movimientos y Kardex",
+          "route": "/inventario/operaciones",
+          "icon": "arrow-left-right",
+          "actions": []
+        },
+        {
+          "label": "Stock valorizado",
+          "route": "/inventario/stock-valorizado",
+          "icon": "coins",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "label": "Maestros",
+      "icon": "database",
+      "children": [
+        {
+          "label": "Unidades de medida",
+          "route": "/maestros/unidades-medida",
+          "icon": "scale",
+          "actions": ["nuevo", "editar", "eliminar"]
+        },
+        {
+          "label": "Operaciones",
+          "route": "/maestros/operaciones",
+          "icon": "building-2",
+          "actions": ["nuevo", "editar", "eliminar"]
+        },
+        {
+          "label": "Tipos de comida",
+          "route": "/maestros/tipos-comida",
+          "icon": "utensils",
+          "actions": []
+        },
+        {
+          "label": "Tipos de movimiento",
+          "route": "/maestros/tipos-movimiento",
+          "icon": "arrow-up-down",
+          "actions": []
+        },
+        {
+          "label": "Presupuesto por ración",
+          "route": "/maestros/presupuestos-racion",
+          "icon": "coins",
+          "actions": ["nuevo", "editar"]
+        },
+        {
+          "label": "Terceros",
+          "route": "/maestros/terceros",
+          "icon": "users",
+          "actions": ["nuevo", "editar", "eliminar"]
+        }
+      ]
+    }
+  ]
+}

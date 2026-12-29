@@ -1,0 +1,109 @@
+<header class="app-header">
+  <div class="flex items-center gap-3">
+    <button type="button" class="icon-btn" aria-label="Alternar menú" (click)="toggleSidebar()">
+      <svg [lucideIcon]="'menu'" class="size-4" />
+    </button>
+    <span class="text-sm font-medium text-neutral-800">{{ appName }}</span>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <button type="button" class="icon-btn icon-btn-bordered" aria-label="Notificaciones">
+      <svg [lucideIcon]="'bell'" class="size-4" />
+    </button>
+    <div class="flex items-center gap-2 text-sm text-neutral-800">
+      <span class="avatar" aria-hidden="true">{{ auth.user()?.charAt(0)?.toUpperCase() }}</span>
+      <span class="hidden sm:inline">{{ auth.user() }}</span>
+    </div>
+  </div>
+</header>
+
+@if (sidebarOpen()) {
+  <div class="app-backdrop lg:hidden" (click)="sidebarOpen.set(false)" aria-hidden="true"></div>
+}
+
+<aside class="app-sidebar" [class.app-sidebar-closed]="!sidebarOpen()" [attr.aria-hidden]="!sidebarOpen()">
+  <div class="px-4 pt-5 pb-4 font-display text-lg font-bold text-neutral-900">{{ appName }}</div>
+
+  <nav class="flex-1 overflow-y-auto px-2" aria-label="Navegación principal">
+    @for (item of navItems(); track item.label) {
+      @if (item.children?.length; as _hasChildren) {
+        <button
+          type="button"
+          class="nav-item w-full"
+          [attr.aria-expanded]="isExpanded(item.label)"
+          (click)="toggleGroup(item.label)"
+        >
+          @if (hasIcon(item.icon)) {
+            <svg [lucideIcon]="item.icon!" class="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
+          }
+          <span class="flex-1 text-left font-medium">{{ item.label }}</span>
+          <svg
+            [lucideIcon]="'chevron-down'"
+            class="size-4 transition-transform text-neutral-400"
+            [class.rotate-180]="isExpanded(item.label)"
+            aria-hidden="true"
+          />
+        </button>
+        @if (isExpanded(item.label)) {
+          <div class="nav-sub-group">
+            @for (child of item.children ?? []; track child.label) {
+              <a class="nav-item nav-sub" [routerLink]="child.route" routerLinkActive="nav-item-active" (click)="closeOnMobile()">
+                @if (hasIcon(child.icon)) {
+                  <svg [lucideIcon]="child.icon!" class="size-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                }
+                <span>{{ child.label }}</span>
+              </a>
+            }
+          </div>
+        }
+      } @else {
+        <a class="nav-item" [routerLink]="item.route" routerLinkActive="nav-item-active" (click)="closeOnMobile()">
+          @if (hasIcon(item.icon)) {
+            <svg [lucideIcon]="item.icon!" class="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
+          }
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    }
+
+    @if (showTerminalFallback() || showEmpleadosFallback()) {
+      <div class="mt-2 border-t border-border/70 pt-2">
+        @if (showTerminalFallback()) {
+          <a
+            class="nav-item"
+            routerLink="/asistencia/terminal"
+            routerLinkActive="nav-item-active"
+            (click)="closeOnMobile()"
+          >
+            <svg [lucideIcon]="'clock'" class="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
+            <span>Terminal de Marcación</span>
+          </a>
+        }
+        @if (showEmpleadosFallback()) {
+          <a
+            class="nav-item"
+            routerLink="/maestros/empleados"
+            routerLinkActive="nav-item-active"
+            (click)="closeOnMobile()"
+          >
+            <svg [lucideIcon]="'user-check'" class="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
+            <span>Empleados (RFID / DNI)</span>
+          </a>
+        }
+      </div>
+    }
+  </nav>
+
+  <div class="border-t border-border p-2">
+    <button type="button" class="nav-item w-full" (click)="logout()">
+      <svg [lucideIcon]="'log-out'" class="size-4" aria-hidden="true" />
+      <span>Cerrar sesión</span>
+    </button>
+  </div>
+</aside>
+
+<main class="app-main" [class.app-main-shifted]="sidebarOpen()">
+  <div class="p-gutter">
+    <router-outlet />
+  </div>
+</main>

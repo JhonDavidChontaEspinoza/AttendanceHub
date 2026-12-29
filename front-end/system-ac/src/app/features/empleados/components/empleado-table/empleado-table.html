@@ -1,0 +1,69 @@
+<div class="table-wrap mt-section">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Documento</th>
+        <th>Nombre completo</th>
+        <th>Código RFID</th>
+        <th>Cargo</th>
+        @if (canEdit() || canDelete()) {
+          <th class="text-right">Acciones</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of empleados(); track row.id) {
+        <tr>
+          <td>
+            <span class="font-medium text-neutral-800">{{ row.numeroDocumento }}</span>
+            <span class="ml-1.5 text-xs text-neutral-400">({{ docLabel(row.tipoDocumento) }})</span>
+          </td>
+          <td>{{ row.nombreCompleto }}</td>
+          <td>
+            @if (row.codigoRfid) {
+              <code class="rounded bg-neutral-100 px-2 py-0.5 text-xs text-neutral-800">
+                {{ row.codigoRfid }}
+              </code>
+            } @else {
+              <span class="text-xs text-neutral-400">Sin asignar</span>
+            }
+          </td>
+          <td>{{ row.cargo || '—' }}</td>
+          @if (canEdit() || canDelete()) {
+            <td>
+              <div class="flex justify-end gap-2">
+                @if (canEdit()) {
+                  <button
+                    type="button"
+                    class="btn-pill btn-pill-outline"
+                    (click)="editRequested.emit(row)"
+                  >
+                    Editar
+                  </button>
+                }
+                @if (canDelete()) {
+                  <button
+                    type="button"
+                    class="btn-pill btn-pill-danger"
+                    (click)="deleteRequested.emit(row)"
+                  >
+                    Eliminar
+                  </button>
+                }
+              </div>
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td
+            [attr.colspan]="4 + (canEdit() || canDelete() ? 1 : 0)"
+            class="py-8! text-center text-neutral-500"
+          >
+            Sin registros
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

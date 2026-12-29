@@ -1,0 +1,17 @@
+<div class="modal-backdrop modal-backdrop-fullscreen">
+  <section class="modal modal-fullscreen flex flex-col" role="dialog" aria-modal="true" aria-labelledby="requisition-detail-title">
+    <div class="flex items-center justify-between gap-3">
+      <h2 id="requisition-detail-title" class="text-lg!">Requisición N.º {{ report().id }}</h2>
+      <button type="button" class="icon-btn" aria-label="Cerrar" (click)="closed.emit()">✕</button>
+    </div>
+    @if (pdfUrl(); as url) {
+      <iframe class="mt-4 flex-1 min-h-[75vh] w-full rounded-lg border border-neutral-200" title="PDF de la requisición" [src]="url"></iframe>
+    } @else {
+      <p class="mt-4 text-sm text-neutral-500">Generando PDF…</p>
+    }
+    <div class="mt-5 flex justify-end gap-2">
+      <button type="button" class="btn-pill btn-pill-outline" [disabled]="!pdfUrl()" (click)="downloadRequested.emit()">Descargar PDF</button>
+      <button type="button" class="btn-pill btn-pill-outline" (click)="closed.emit()">Cerrar</button>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,79 @@
+<div class="table-wrap mt-4">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Nombre de usuario</th>
+        <th>Correo electrónico</th>
+        <th>Roles asignados</th>
+        @if (canEdit() || canDelete()) {
+          <th class="text-right">Acciones</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @if (loading() && usuarios().length === 0) {
+        <tr>
+          <td
+            [attr.colspan]="3 + (canEdit() || canDelete() ? 1 : 0)"
+            class="py-8! text-center text-neutral-500"
+          >
+            Cargando usuarios…
+          </td>
+        </tr>
+      } @else {
+        @for (row of usuarios(); track row.id) {
+          <tr>
+            <td class="font-semibold text-neutral-900">{{ row.userName }}</td>
+            <td>{{ row.email }}</td>
+            <td>
+              @if (row.roles.length) {
+                <div class="flex flex-wrap gap-1.5">
+                  @for (role of row.roles; track role) {
+                    <span class="badge bg-neutral-100 font-medium text-neutral-700">
+                      {{ role }}
+                    </span>
+                  }
+                </div>
+              } @else {
+                <span class="text-xs text-neutral-400">Sin roles</span>
+              }
+            </td>
+            @if (canEdit() || canDelete()) {
+              <td>
+                <div class="flex justify-end gap-2">
+                  @if (canEdit()) {
+                    <button
+                      type="button"
+                      class="btn-pill btn-pill-outline"
+                      (click)="editRequested.emit(row)"
+                    >
+                      Editar
+                    </button>
+                  }
+                  @if (canDelete()) {
+                    <button
+                      type="button"
+                      class="btn-pill btn-pill-danger"
+                      (click)="deleteRequested.emit(row)"
+                    >
+                      Eliminar
+                    </button>
+                  }
+                </div>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td
+              [attr.colspan]="3 + (canEdit() || canDelete() ? 1 : 0)"
+              class="py-8! text-center text-neutral-500"
+            >
+              Sin registros
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

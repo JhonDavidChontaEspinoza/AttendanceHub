@@ -1,0 +1,82 @@
+<div class="modal-backdrop">
+  <form
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate
+  >
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="text-lg!">{{ presupuesto() === null ? 'Nuevo' : 'Editar' }} presupuesto</h2>
+      <button type="button" class="icon-btn" aria-label="Cerrar" (click)="cancelled.emit()">✕</button>
+    </div>
+
+    <div class="stack mt-4">
+      <div>
+        <label class="label" for="f-operacionId">Operación</label>
+        <app-select
+          id="f-operacionId"
+          formControlName="operacionId"
+          [options]="operacionOptions()"
+          placeholder="Seleccione…"
+          [clearable]="false"
+        />
+      </div>
+
+      <div>
+        <label class="label" for="f-tipoComidaId">Comida</label>
+        <app-select
+          id="f-tipoComidaId"
+          formControlName="tipoComidaId"
+          [options]="tipoComidaOptions()"
+          placeholder="Seleccione…"
+          [clearable]="false"
+        />
+      </div>
+
+      <div>
+        <label class="label" for="f-monto">Monto por ración</label>
+        <input
+          class="input"
+          id="f-monto"
+          type="number"
+          step="any"
+          formControlName="monto"
+          [attr.aria-invalid]="form.controls.monto.touched && form.controls.monto.invalid"
+        />
+      </div>
+
+      <div>
+        <label class="label" for="f-vigenteDesde">Vigente desde</label>
+        <app-date-picker
+          id="f-vigenteDesde"
+          formControlName="vigenteDesde"
+          [clearable]="false"
+        />
+      </div>
+
+      <div>
+        <label class="label" for="f-vigenteHasta">Vigente hasta (opcional)</label>
+        <app-date-picker
+          id="f-vigenteHasta"
+          formControlName="vigenteHasta"
+          [clearable]="true"
+        />
+      </div>
+    </div>
+
+    @if (localError() || serverError(); as error) {
+      <p class="mt-4 rounded-sm bg-danger-50 px-3 py-2 text-sm text-danger-500" role="alert">
+        {{ error }}
+      </p>
+    }
+
+    <div class="mt-6 flex justify-end gap-2">
+      <button type="button" class="btn-pill btn-pill-outline" (click)="cancelled.emit()">
+        Cancelar
+      </button>
+      <button type="submit" class="btn-pill btn-pill-dark" [disabled]="busy()">Guardar</button>
+    </div>
+  </form>
+</div>

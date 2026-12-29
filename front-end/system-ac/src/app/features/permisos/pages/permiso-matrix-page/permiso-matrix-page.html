@@ -1,0 +1,95 @@
+<h1 class="text-2xl!">Administración de permisos</h1>
+<p class="mt-1 text-sm text-neutral-500">
+  Gestione la asignación de permisos del sistema para cada rol.
+</p>
+
+@if (facade.pageError(); as error) {
+  <p
+    class="mt-section rounded-lg border border-danger-500 bg-danger-50 p-4 text-sm text-danger-500"
+    role="alert"
+  >
+    {{ error }}
+  </p>
+}
+
+@if (facade.saveSuccess(); as message) {
+  <p
+    class="mt-section rounded-lg border border-success-500 bg-success-50 p-4 text-sm text-success-500"
+    role="status"
+  >
+    {{ message }}
+  </p>
+}
+
+<section class="card mt-section max-w-4xl">
+  <div class="flex items-center gap-2">
+    <svg [lucideIcon]="'shield'" class="size-5 text-neutral-700" aria-hidden="true" />
+    <h2 class="text-base!">Matriz de Permisos por Rol</h2>
+  </div>
+  <p class="mt-1 text-sm text-neutral-500">
+    Selecciona un rol y define su nivel de autorización sobre los módulos del sistema.
+  </p>
+
+  <div class="mt-5 max-w-sm">
+    <label
+      class="block text-xs font-semibold tracking-wide text-neutral-500 uppercase"
+      for="permission-role-select"
+    >
+      Rol de usuario
+    </label>
+    <app-select
+      id="permission-role-select"
+      class="mt-1.5 block"
+      placeholder="Seleccione un rol de la lista"
+      [clearable]="true"
+      [value]="facade.selectedRoleId()"
+      [options]="facade.roleOptions()"
+      (selectionChange)="onRoleChange($event)"
+    />
+  </div>
+
+  <div class="mt-5">
+    @if (!facade.selectedRoleId()) {
+      <div class="rounded-xl border border-border bg-surface p-4">
+        <div class="flex flex-col items-center justify-center rounded-lg border border-dashed border-neutral-200 px-6 py-14 text-center">
+          <svg [lucideIcon]="'shield'" class="size-8 text-neutral-400" aria-hidden="true" />
+          <p class="mt-3 text-sm font-semibold text-neutral-800">Sin Rol Seleccionado</p>
+          <p class="mt-1 max-w-xs text-xs text-neutral-500">
+            Elige un rol de la lista superior para cargar y configurar su árbol de permisos correspondientes.
+          </p>
+        </div>
+      </div>
+    } @else if (facade.loadingPermissions()) {
+      <div class="rounded-xl border border-border bg-surface p-8 text-center text-sm text-neutral-500">
+        Cargando permisos del rol…
+      </div>
+    } @else {
+      <app-permiso-tree
+        [nodes]="facade.menuTree()"
+        [selectedLeafIds]="facade.selectedLeafIds()"
+        [selectedLeafCount]="facade.selectedLeafCount()"
+        (nodeToggled)="onNodeToggled($event)"
+      />
+    }
+  </div>
+
+  <div class="mt-5 flex flex-wrap items-center justify-end gap-2">
+    <button
+      type="button"
+      class="btn-pill btn-pill-outline disabled:cursor-not-allowed disabled:opacity-50"
+      [disabled]="!facade.selectedRoleId() || !facade.hasChanges() || facade.saving()"
+      (click)="revertChanges()"
+    >
+      Revertir Cambios
+    </button>
+    <button
+      type="button"
+      class="btn-pill btn-pill-dark gap-1.5 disabled:cursor-not-allowed disabled:opacity-50"
+      [disabled]="!facade.selectedRoleId() || facade.loadingPermissions() || facade.saving()"
+      (click)="save()"
+    >
+      <svg [lucideIcon]="'save'" class="size-3.5" aria-hidden="true" />
+      <span>{{ facade.saving() ? 'Guardando…' : 'Guardar' }}</span>
+    </button>
+  </div>
+</section>

@@ -1,0 +1,215 @@
+Solution 'AuthCheck.sln'
++-- [PROJ] AuthCheck.Api 
+|   +-- [DIR] Configurations
+|   |   +-- AppRunner.cs
+|   |   \-- BearerSecuritySchemeTransformer.cs
+|   +-- [DIR] Controllers
+|   |   +-- AuthController.cs
+|   |   +-- MeController.cs
+|   |   +-- PasswordResetController.cs
+|   |   +-- PermissionsController.cs
+|   |   +-- RolesController.cs
+|   |   +-- TenantsController.cs
+|   |   +-- TokenController.cs
+|   |   +-- UserController.cs
+|   |   \-- UserLoginsController.cs
+|   +-- [DIR] Middlewares
+|   |   \-- TenantResolutionMiddleware.cs
+|   \-- Program.cs
++-- [PROJ] AuthCheck.Application 
+|   +-- [DIR] Interfaces
+|   |   +-- IEmailService.cs
+|   |   +-- IEmailTemplateService.cs
+|   |   +-- IIdentityService.cs
+|   |   +-- IPurposeTokenService.cs
+|   |   +-- IQrLoginSessionService.cs
+|   |   +-- IRefreshTokenService.cs
+|   |   +-- ITenantProvider.cs
+|   |   +-- ITenantService.cs
+|   |   \-- ITokenGeneratorService.cs
+|   +-- [DIR] UseCases
+|   |   +-- [DIR] Auth
+|   |   |   +-- [DIR] ChangeEmail
+|   |   |   |   +-- [DIR] ConfirmChange
+|   |   |   |   |   +-- ConfirmChangeEmailRequest.cs
+|   |   |   |   |   \-- ConfirmChangeEmailUseCase.cs
+|   |   |   |   \-- [DIR] RequestChange
+|   |   |   |       +-- RequestChangeEmailRequest.cs
+|   |   |   |       +-- RequestChangeEmailResponse.cs
+|   |   |   |       \-- RequestChangeEmailUseCase.cs
+|   |   |   +-- [DIR] GenerateTokens
+|   |   |   |   +-- [DIR] Generic
+|   |   |   |   |   +-- GenerateGenericTokenRequest.cs
+|   |   |   |   |   +-- GenerateGenericTokenResponse.cs
+|   |   |   |   |   \-- GenerateGenericTokenUseCase.cs
+|   |   |   |   \-- [DIR] ValidateGeneric
+|   |   |   |       +-- ValidateGenericTokenRequest.cs
+|   |   |   |       +-- ValidateGenericTokenResponse.cs
+|   |   |   |       \-- ValidateGenericTokenUseCase.cs
+|   |   |   +-- [DIR] Login
+|   |   |   |   +-- LoginRequest.cs
+|   |   |   |   +-- LoginResponse.cs
+|   |   |   |   +-- LoginUseCase.cs
+|   |   |   |   \-- LoginValidator.cs
+|   |   |   +-- [DIR] PasswordReset
+|   |   |   |   +-- [DIR] ForgotPassword
+|   |   |   |   |   +-- ForgotPasswordRequest.cs
+|   |   |   |   |   \-- ForgotPasswordUseCase.cs
+|   |   |   |   \-- [DIR] Reset
+|   |   |   |       +-- ResetPasswordRequest.cs
+|   |   |   |       \-- ResetPasswordUseCase.cs
+|   |   |   +-- [DIR] QrConsume
+|   |   |   |   +-- ConsumeQrLoginSessionUseCase.cs
+|   |   |   |   \-- QrConsumeRequest.cs
+|   |   |   +-- [DIR] QrCreate
+|   |   |   |   +-- CreateQrLoginSessionUseCase.cs
+|   |   |   |   \-- QrCreateResponse.cs
+|   |   |   +-- [DIR] QrStatus
+|   |   |   |   +-- GetQrLoginStatusUseCase.cs
+|   |   |   |   \-- QrStatusResponse.cs
+|   |   |   +-- [DIR] Refresh
+|   |   |   |   \-- RefreshTokenUseCase.cs
+|   |   |   +-- [DIR] Register
+|   |   |   |   +-- RegisterRequest.cs
+|   |   |   |   +-- RegisterResponse.cs
+|   |   |   |   +-- RegisterUseCase.cs
+|   |   |   |   \-- RegisterValidator.cs
+|   |   |   \-- [DIR] UserLogin
+|   |   |       +-- [DIR] GetAllForUser
+|   |   |       |   \-- GetUserLoginsUseCase.cs
+|   |   |       +-- [DIR] Remove
+|   |   |       |   +-- RemoveUserLoginRequest.cs
+|   |   |       |   \-- RemoveUserLoginUseCase.cs
+|   |   |       \-- UserLoginDto.cs
+|   |   +-- [DIR] Me
+|   |   |   +-- [DIR] GetPermissions
+|   |   |   |   \-- GetMyPermissionsUseCase.cs
+|   |   |   +-- [DIR] GetProfile
+|   |   |   |   \-- GetProfileUseCase.cs
+|   |   |   \-- [DIR] GetRoles
+|   |   |       \-- GetMyRolesUseCase.cs
+|   |   +-- [DIR] Permission
+|   |   |   +-- [DIR] GetAll
+|   |   |   |   +-- GetAllPermissionsResponse.cs
+|   |   |   |   \-- GetAllPermissionsUseCase.cs
+|   |   |   +-- [DIR] GetPermissionsByRol
+|   |   |   |   +-- GetPermissionsByRolRequest.cs
+|   |   |   |   +-- GetPermissionsByRolResponse.cs
+|   |   |   |   \-- GetPermissionsByRolUseCase.cs
+|   |   |   \-- [DIR] UpdateRolePermissions
+|   |   |       +-- UpdateRolePermissionsRequest.cs
+|   |   |       \-- UpdateRolePermissionsUseCase.cs
+|   |   +-- [DIR] Role
+|   |   |   +-- [DIR] Create
+|   |   |   |   +-- CreateRoleRequest.cs
+|   |   |   |   +-- CreateRoleUseCase.cs
+|   |   |   |   \-- CreateRoleValidator.cs
+|   |   |   +-- [DIR] Delete
+|   |   |   |   \-- DeleteRoleUseCase.cs
+|   |   |   +-- [DIR] GetAll
+|   |   |   |   \-- GetAllRolesUseCase.cs
+|   |   |   +-- [DIR] GetById
+|   |   |   |   \-- GetRoleByIdUseCase.cs
+|   |   |   +-- [DIR] Update
+|   |   |   |   +-- UpdateRoleRequest.cs
+|   |   |   |   +-- UpdateRoleUseCase.cs
+|   |   |   |   \-- UpdateRoleValidator.cs
+|   |   |   \-- RoleDto.cs
+|   |   +-- [DIR] Tenant
+|   |   |   +-- [DIR] Create
+|   |   |   |   +-- CreateTenantRequest.cs
+|   |   |   |   +-- CreateTenantResponse.cs
+|   |   |   |   \-- CreateTenantUseCase.cs
+|   |   |   +-- [DIR] GetAll
+|   |   |   |   \-- GetAllTenantsUseCase.cs
+|   |   |   \-- TenantDto.cs
+|   |   \-- [DIR] User
+|   |       +-- [DIR] Create
+|   |       |   +-- CreateUserRequest.cs
+|   |       |   +-- CreateUserUseCase.cs
+|   |       |   \-- CreateUserValidator.cs
+|   |       +-- [DIR] Delete
+|   |       |   \-- DeleteUserUseCase.cs
+|   |       +-- [DIR] GetAll
+|   |       |   \-- GetAllUsersUseCase.cs
+|   |       +-- [DIR] GetById
+|   |       |   \-- GetUserByIdUseCase.cs
+|   |       +-- [DIR] Update
+|   |       |   +-- UpdateUserRequest.cs
+|   |       |   +-- UpdateUserUseCase.cs
+|   |       |   \-- UpdateUserValidator.cs
+|   |       \-- UserDto.cs
+|   \-- DependencyInjection.cs
++-- [PROJ] AuthCheck.Domain 
+|   +-- [DIR] Dtos
+|   |   +-- FrontEndUrlsOptionsDto.cs
+|   |   +-- PermissionDto.cs
+|   |   +-- PermissionTreeViewDto.cs
+|   |   \-- UserDataDto.cs
+|   \-- [DIR] Entities
+|       +-- ApplicationRole.cs
+|       +-- ApplicationUser.cs
+|       +-- Permission.cs
+|       +-- QrLoginSession.cs
+|       +-- RefreshToken.cs
+|       \-- Tenant.cs
++-- [PROJ] AuthCheck.Infrastructure 
+|   +-- [DIR] Configuration
+|   |   +-- MailjetSettings.cs
+|   |   \-- PurposeTokenSettings.cs
+|   +-- [DIR] Email
+|   |   +-- [DIR] Templates
+|   |   |   +-- change_email_confirmation.html
+|   |   |   \-- recover_password.html
+|   |   +-- EmbeddedEmailTemplateService.cs
+|   |   \-- MailjetEmailSender.cs
+|   +-- [DIR] Migrations
+|   |   +-- 20251022191307_InitialCreate.cs
+|   |   +-- 20251022191307_InitialCreate.Designer.cs
+|   |   +-- 20251206112516_AddData01.cs
+|   |   +-- 20251206112516_AddData01.Designer.cs
+|   |   +-- 20260419005056_AddRefreshTokens.cs
+|   |   +-- 20260419005056_AddRefreshTokens.Designer.cs
+|   |   +-- 20260513134134_AddQrLoginSessions.cs
+|   |   +-- 20260513134134_AddQrLoginSessions.Designer.cs
+|   |   +-- 20260527164943_AddData02.cs
+|   |   +-- 20260527164943_AddData02.Designer.cs
+|   |   +-- 20260603202548_AddMultiTenancy.cs
+|   |   +-- 20260603202548_AddMultiTenancy.Designer.cs
+|   |   +-- 20260603232537_AddMultiTenancyRolesAndPermissions.cs
+|   |   +-- 20260603232537_AddMultiTenancyRolesAndPermissions.Designer.cs
+|   |   +-- 20260610071612_AddCompositeRoleAndUserIndexes.cs
+|   |   +-- 20260610071612_AddCompositeRoleAndUserIndexes.Designer.cs
+|   |   \-- AppDbContextModelSnapshot.cs
+|   +-- [DIR] Persistence
+|   |   +-- [DIR] EntityConfig
+|   |   |   +-- ApplicationRoleConfig.cs
+|   |   |   +-- ApplicationUserConfig.cs
+|   |   |   +-- PermissionConfig.cs
+|   |   |   +-- QrLoginSessionConfig.cs
+|   |   |   +-- RolePermissionConfig.cs
+|   |   |   \-- TenantConfig.cs
+|   |   +-- [DIR] Seeders
+|   |   |   +-- ErpZenithPermissionSeeder.cs
+|   |   |   +-- InventoryZenithPermissionSeeder.cs
+|   |   |   \-- TenantDataSeeder.cs
+|   |   +-- AppDbContext.cs
+|   |   \-- IdentityDataSeeder.cs
+|   +-- [DIR] Resources
+|   |   +-- PermissionResources.es.resx
+|   |   \-- PermissionResources.resx
+|   +-- [DIR] Scripts
+|   |   \-- Seed_RolePermissions_AllRoles_AllPermissions.sql
+|   +-- [DIR] Services
+|   |   +-- EmailService.cs
+|   |   +-- IdentityService.cs
+|   |   +-- JwtTokenGeneratorService.cs
+|   |   +-- PurposeTokenService.cs
+|   |   +-- QrLoginSessionService.cs
+|   |   +-- RefreshTokenService.cs
+|   |   +-- TenantProvider.cs
+|   |   \-- TenantService.cs
+|   \-- DependencyInjection.cs
++-- [PROJ] AuthCheck.UnitTest 
++-- [PROJ] AuthCheck.AppHost 
+\-- [PROJ] AuthCheck.ServiceDefaults 

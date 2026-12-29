@@ -1,0 +1,6 @@
+@SystemAcApi_HostAddress = http://localhost:5186
+
+GET {{SystemAcApi_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###

@@ -1,0 +1,82 @@
+<div class="rounded-xl border border-border bg-surface p-4">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+    <span class="text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+      Estructura del árbol de permisos
+    </span>
+    <span class="rounded-md border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-neutral-700">
+      Hojas Seleccionadas: {{ selectedLeafCount() }}
+    </span>
+  </div>
+
+  <div class="mt-3 max-h-[26rem] space-y-1 overflow-y-auto pr-2">
+    @for (node of nodes(); track node.id) {
+      <ng-container *ngTemplateOutlet="treeNode; context: { $implicit: node }" />
+    } @empty {
+      <p class="py-8 text-center text-sm text-neutral-500">
+        No hay permisos configurados para este tenant.
+      </p>
+    }
+  </div>
+</div>
+
+<ng-template #treeNode let-node>
+  @let hasChildren = node.children.length > 0;
+  @let stats = hasChildren ? groupStats(node) : null;
+
+  <div>
+    <div class="flex items-center justify-between gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-neutral-50">
+      <div class="flex items-center gap-2">
+        @if (hasChildren) {
+          <button
+            type="button"
+            class="flex size-5 items-center justify-center rounded-xs text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-800"
+            [attr.aria-expanded]="isExpanded(node.id)"
+            [attr.aria-label]="'Alternar ' + node.title"
+            (click)="toggleExpand(node.id)"
+          >
+            <svg
+              [lucideIcon]="isExpanded(node.id) ? 'chevron-down' : 'chevron-right'"
+              class="size-4"
+              aria-hidden="true"
+            />
+          </button>
+        } @else {
+          <span class="flex size-5 items-center justify-center" aria-hidden="true">
+            <span class="size-1.5 rounded-full bg-neutral-300"></span>
+          </span>
+        }
+
+        <label class="flex cursor-pointer items-center gap-2 text-sm text-neutral-800 select-none">
+          <input
+            type="checkbox"
+            class="size-4 rounded-xs border-neutral-300 accent-neutral-900"
+            [checked]="isChecked(node)"
+            [indeterminate]="isIndeterminate(node)"
+            (change)="nodeToggled.emit(node)"
+          />
+          <span [class.font-medium]="hasChildren">{{ node.title }}</span>
+        </label>
+      </div>
+
+      @if (hasChildren && stats) {
+        @if (stats.selected === stats.total && stats.total > 0) {
+          <span class="badge border border-success-500/20 bg-success-50 text-success-500">
+            Completo
+          </span>
+        } @else if (stats.selected > 0) {
+          <span class="badge border border-warning-500/30 bg-warning-50 text-[#8a5d00]">
+            {{ stats.selected }}/{{ stats.total }}
+          </span>
+        }
+      }
+    </div>
+
+    @if (hasChildren && isExpanded(node.id)) {
+      <div class="mt-0.5 ml-4 space-y-0.5 border-l border-border pl-4">
+        @for (child of node.children; track child.id) {
+          <ng-container *ngTemplateOutlet="treeNode; context: { $implicit: child }" />
+        }
+      </div>
+    }
+  </div>
+</ng-template>

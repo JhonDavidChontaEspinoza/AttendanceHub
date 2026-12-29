@@ -1,0 +1,41 @@
+<div class="table-wrap mt-4">
+  <table class="table">
+    <thead>
+      @for (headerGroup of requisitionTable.getHeaderGroups(); track headerGroup.id) {
+        <tr>
+          @for (header of headerGroup.headers; track header.id) {
+            <th>{{ header.column.columnDef.header }}</th>
+          }
+        </tr>
+      }
+    </thead>
+    <tbody>
+      @for (row of requisitionTable.getRowModel().rows; track row.id) {
+        <tr [class]="rowClass(row.original)">
+          @for (cell of row.getAllCells(); track cell.id) {
+            <td>
+              @if (cell.column.id === 'acciones') {
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" class="btn-pill btn-pill-outline" (click)="viewRequested.emit(row.original)">Ver</button>
+                  @if (canDo(row.original, 'aprobar')) {
+                    <button type="button" class="btn-pill btn-pill-outline" (click)="statusActionRequested.emit({ row: row.original, action: 'aprobar' })">Aprobar</button>
+                  }
+                  @if (canDo(row.original, 'despachar')) {
+                    <button type="button" class="btn-pill btn-pill-outline" (click)="statusActionRequested.emit({ row: row.original, action: 'despachar' })">Despachar</button>
+                  }
+                  @if (canDo(row.original, 'anular')) {
+                    <button type="button" class="btn-pill btn-pill-danger" (click)="statusActionRequested.emit({ row: row.original, action: 'anular' })">Anular</button>
+                  }
+                </div>
+              } @else {
+                {{ cellText(cell.column.id, cell.getValue()) }}
+              }
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr><td [attr.colspan]="9" class="py-8! text-center text-neutral-500">Aún no hay requisiciones registradas.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

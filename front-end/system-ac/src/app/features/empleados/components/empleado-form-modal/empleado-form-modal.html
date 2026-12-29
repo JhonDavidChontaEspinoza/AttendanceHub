@@ -1,0 +1,109 @@
+<div class="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="text-lg!">{{ empleado() ? 'Editar empleado' : 'Nuevo empleado' }}</h2>
+      <button type="button" class="icon-btn" aria-label="Cerrar" (click)="cancelled.emit()">✕</button>
+    </div>
+
+    <form class="mt-4 flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block text-xs font-medium text-neutral-600" for="emp-tipo-doc">
+            Tipo de documento
+          </label>
+          <select id="emp-tipo-doc" class="input" formControlName="tipoDocumento">
+            <option [value]="1">DNI (8 dígitos)</option>
+            <option [value]="2">Carnet de Extranjería</option>
+            <option [value]="3">Otro</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-medium text-neutral-600" for="emp-num-doc">
+            Número de documento *
+          </label>
+          <input
+            id="emp-num-doc"
+            type="text"
+            class="input"
+            maxlength="20"
+            placeholder="Ej: 70894512"
+            formControlName="numeroDocumento"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-1 block text-xs font-medium text-neutral-600" for="emp-rfid">
+          Código RFID (10 dígitos — escanea la tarjeta aquí)
+        </label>
+        <input
+          id="emp-rfid"
+          type="text"
+          class="input"
+          maxlength="64"
+          placeholder="Ej: 0012345678"
+          formControlName="codigoRfid"
+          (keydown.enter)="onRfidEnter($event)"
+        />
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block text-xs font-medium text-neutral-600" for="emp-nombres">
+            Nombres *
+          </label>
+          <input
+            id="emp-nombres"
+            type="text"
+            class="input"
+            maxlength="120"
+            formControlName="nombres"
+          />
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-medium text-neutral-600" for="emp-apellidos">
+            Apellidos *
+          </label>
+          <input
+            id="emp-apellidos"
+            type="text"
+            class="input"
+            maxlength="120"
+            formControlName="apellidos"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-1 block text-xs font-medium text-neutral-600" for="emp-cargo">
+          Cargo (Opcional)
+        </label>
+        <input
+          id="emp-cargo"
+          type="text"
+          class="input"
+          maxlength="100"
+          placeholder="Ej: Auxiliar de cocina, Supervisor..."
+          formControlName="cargo"
+        />
+      </div>
+
+      @if (localError() || serverError(); as errorMsg) {
+        <p class="rounded-lg border border-danger-500 bg-danger-50 px-3 py-2 text-xs text-danger-500" role="alert">
+          {{ errorMsg }}
+        </p>
+      }
+
+      <div class="mt-2 flex justify-end gap-2">
+        <button type="button" class="btn-pill btn-pill-outline" (click)="cancelled.emit()">
+          Cancelar
+        </button>
+        <button type="submit" class="btn-pill btn-pill-dark" [disabled]="busy()">
+          {{ busy() ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
