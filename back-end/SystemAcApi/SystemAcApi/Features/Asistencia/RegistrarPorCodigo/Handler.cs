@@ -47,20 +47,42 @@ public sealed class Handler(AppDbContext dbContext, ICurrentUserService? current
         }
 
         var nowUtc = DateTime.UtcNow;
-        var antiReboteLimite = nowUtc.AddSeconds(-AsistenciaRules.SegundosAntiRebote);
+        var fechaJornada = AsistenciaRules.GetLimaDate(nowUtc);
 
-        var duplicadoReciente = await dbContext.MarcacionesAsistencia
-            .AsNoTracking()
-            .AnyAsync(x =>
-                x.Activo &&
-                x.EmpleadoId == empleado.Id &&
-                x.TipoMarcacion == command.TipoMarcacion &&
-                x.FechaHoraUtc >= antiReboteLimite,
-                ct);
-
-        if (duplicadoReciente)
+        if (AsistenciaRules.EsUnicaPorJornada(command.TipoMarcacion))
         {
-            return Error($"Marcación duplicada para {empleado.Nombres} {empleado.Apellidos}. Espere unos segundos antes de volver a marcar.");
+            var yaRegistradaHoy = await dbContext.MarcacionesAsistencia
+                .AsNoTracking()
+                .AnyAsync(x =>
+                    x.Activo &&
+                    x.EmpleadoId == empleado.Id &&
+                    x.FechaJornada == fechaJornada &&
+                    x.TipoMarcacion == command.TipoMarcacion,
+                    ct);
+
+            if (yaRegistradaHoy)
+            {
+                var tipoLabel = AsistenciaRules.GetTipoLabel(command.TipoMarcacion);
+                return Error($"El empleado {empleado.Nombres} {empleado.Apellidos} ya registró su {tipoLabel} el día de hoy ({fechaJornada:dd/MM/yyyy}).");
+            }
+        }
+        else
+        {
+            var antiReboteLimite = nowUtc.AddSeconds(-AsistenciaRules.SegundosAntiRebote);
+
+            var duplicadoReciente = await dbContext.MarcacionesAsistencia
+                .AsNoTracking()
+                .AnyAsync(x =>
+                    x.Activo &&
+                    x.EmpleadoId == empleado.Id &&
+                    x.TipoMarcacion == command.TipoMarcacion &&
+                    x.FechaHoraUtc >= antiReboteLimite,
+                    ct);
+
+            if (duplicadoReciente)
+            {
+                return Error($"Marcación duplicada para {empleado.Nombres} {empleado.Apellidos}. Espere unos segundos antes de volver a marcar.");
+            }
         }
 
         var metodo = empleado.CodigoRfid == codigo
@@ -68,7 +90,6 @@ public sealed class Handler(AppDbContext dbContext, ICurrentUserService? current
             : (command.MetodoIdentificacion ?? MetodoIdentificacion.Documento);
 
         var userName = currentUser?.UserName;
-        var fechaJornada = AsistenciaRules.GetLimaDate(nowUtc);
 
         var entity = new MarcacionAsistencia
         {

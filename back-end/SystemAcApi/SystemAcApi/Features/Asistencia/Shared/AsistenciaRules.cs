@@ -6,6 +6,19 @@ public static class AsistenciaRules
 {
     public const int SegundosAntiRebote = 10;
 
+    public static bool EsUnicaPorJornada(TipoMarcacion tipoMarcacion) =>
+        tipoMarcacion is TipoMarcacion.Entrada or TipoMarcacion.Salida;
+
+    public static string GetTipoLabel(TipoMarcacion tipoMarcacion) => tipoMarcacion switch
+    {
+        TipoMarcacion.Entrada => "Entrada",
+        TipoMarcacion.SalidaAlmuerzo => "Salida a Almuerzo",
+        TipoMarcacion.VolverAlmuerzo => "Volver de Almuerzo",
+        TipoMarcacion.Salida => "Salida",
+        TipoMarcacion.Emergencia => "Emergencia",
+        _ => tipoMarcacion.ToString()
+    };
+
     public static string? ValidateRegistro(string codigo, TipoMarcacion tipoMarcacion, string? notas)
     {
         if (string.IsNullOrWhiteSpace(codigo))

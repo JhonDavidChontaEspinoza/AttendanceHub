@@ -181,4 +181,123 @@ public class AsistenciaTests
             Assert.Equal("Sede Principal · Lima, PE", estado.Payload!.Ubicacion);
         }
     }
+
+    [Fact]
+    public async Task RegistrarPorCodigo_AllowsOnlyOneEntradaAndOneSalidaPerEmployeePerDay()
+    {
+        var (db, conn) = CreateContext();
+        using (conn)
+        using (db)
+        {
+            await OperacionesCampamentoSeeder.SeedAsync(db);
+            await TerminalMarcacionSeeder.SeedAsync(db);
+
+            var empleado1 = new Empleado
+            {
+                TipoDocumento = TipoDocumentoIdentidad.Dni,
+                NumeroDocumento = "70894512",
+                CodigoRfid = "0001234567",
+                Nombres = "Valeria",
+                Apellidos = "Torres",
+                Cargo = "Operaria",
+                OperacionId = 1L,
+                CreadoPor = "seed"
+            };
+            var empleado2 = new Empleado
+            {
+                TipoDocumento = TipoDocumentoIdentidad.Dni,
+                NumeroDocumento = "41239876",
+                CodigoRfid = "0007654321",
+                Nombres = "Mateo",
+                Apellidos = "Quispe",
+                Cargo = "Operario",
+                OperacionId = 1L,
+                CreadoPor = "seed"
+            };
+            db.Empleados.AddRange(empleado1, empleado2);
+            await db.SaveChangesAsync();
+
+            var todayLima = SystemAcApi.Features.Asistencia.Shared.AsistenciaRules.GetLimaDate(DateTime.UtcNow);
+            var yesterdayLima = todayLima.AddDays(-1);
+
+            // Marcaciones previas de hace varias horas (fuera de ventana anti-rebote de 10s) y de ayer
+            db.MarcacionesAsistencia.AddRange(
+                new MarcacionAsistencia
+                {
+                    EmpleadoId = empleado1.Id,
+                    TerminalId = 1L,
+                    OperacionId = 1L,
+                    TipoMarcacion = TipoMarcacion.Entrada,
+                    MetodoIdentificacion = MetodoIdentificacion.Documento,
+                    CodigoLeido = "70894512",
+                    FechaHoraUtc = DateTime.UtcNow.AddDays(-1),
+                    FechaJornada = yesterdayLima,
+                    CreadoPor = "seed"
+                },
+                new MarcacionAsistencia
+                {
+                    EmpleadoId = empleado1.Id,
+                    TerminalId = 1L,
+                    OperacionId = 1L,
+                    TipoMarcacion = TipoMarcacion.Entrada,
+                    MetodoIdentificacion = MetodoIdentificacion.Documento,
+                    CodigoLeido = "70894512",
+                    FechaHoraUtc = DateTime.UtcNow.AddHours(-4),
+                    FechaJornada = todayLima,
+                    CreadoPor = "seed"
+                },
+                new MarcacionAsistencia
+                {
+                    EmpleadoId = empleado1.Id,
+                    TerminalId = 1L,
+                    OperacionId = 1L,
+                    TipoMarcacion = TipoMarcacion.Emergencia,
+                    MetodoIdentificacion = MetodoIdentificacion.Documento,
+                    CodigoLeido = "70894512",
+                    FechaHoraUtc = DateTime.UtcNow.AddHours(-2),
+                    FechaJornada = todayLima,
+                    EsAlerta = true,
+                    CreadoPor = "seed"
+                });
+            await db.SaveChangesAsync();
+
+            var marcarHandler = new MarcarHandler(db, new FakeCurrentUserService("terminal.01"));
+
+            // Segunda Entrada hoy (incluso horas después) debe fallar
+            var segundaEntrada = await marcarHandler.ExecuteAsync(
+                new MarcarCommand("70894512", TipoMarcacion.Entrada, null, null, 1L),
+                CancellationToken.None);
+            Assert.True(segundaEntrada.IsFailure);
+            Assert.Contains("Entrada", segundaEntrada.Message);
+
+            // Primera Salida hoy debe permitirse
+            var primeraSalida = await marcarHandler.ExecuteAsync(
+                new MarcarCommand("70894512", TipoMarcacion.Salida, null, null, 1L),
+                CancellationToken.None);
+            Assert.True(primeraSalida.IsSuccess);
+
+            // Simular que la Salida fue hace horas para confirmar que tampoco deja marcar doble Salida en el día
+            var salidaEntity = await db.MarcacionesAsistencia.FirstAsync(x => x.Id == primeraSalida.Payload!.Id);
+            salidaEntity.FechaHoraUtc = DateTime.UtcNow.AddHours(-1);
+            await db.SaveChangesAsync();
+
+            var segundaSalida = await marcarHandler.ExecuteAsync(
+                new MarcarCommand("70894512", TipoMarcacion.Salida, null, null, 1L),
+                CancellationToken.None);
+            Assert.True(segundaSalida.IsFailure);
+            Assert.Contains("Salida", segundaSalida.Message);
+
+            // Emergencia fuera de los 10s sigue permitiéndose en el mismo día
+            var segundaEmergencia = await marcarHandler.ExecuteAsync(
+                new MarcarCommand("70894512", TipoMarcacion.Emergencia, null, "Nueva urgencia", 1L),
+                CancellationToken.None);
+            Assert.True(segundaEmergencia.IsSuccess);
+
+            // Otro empleado sí puede marcar su Entrada hoy
+            var entradaEmpleado2 = await marcarHandler.ExecuteAsync(
+                new MarcarCommand("41239876", TipoMarcacion.Entrada, null, null, 1L),
+                CancellationToken.None);
+            Assert.True(entradaEmpleado2.IsSuccess);
+        }
+    }
 }

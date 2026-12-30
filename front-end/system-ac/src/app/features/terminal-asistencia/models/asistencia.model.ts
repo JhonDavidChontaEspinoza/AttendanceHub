@@ -1,9 +1,7 @@
-export type TipoMarcacion = 1 | 2 | 3 | 4 | 5;
+export type TipoMarcacion = 1 | 4 | 5;
 
 export const TIPO_MARCACION = {
   ENTRADA: 1 as TipoMarcacion,
-  SALIDA_ALMUERZO: 2 as TipoMarcacion,
-  VOLVER_ALMUERZO: 3 as TipoMarcacion,
   SALIDA: 4 as TipoMarcacion,
   EMERGENCIA: 5 as TipoMarcacion,
 } as const;

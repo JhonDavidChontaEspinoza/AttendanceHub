@@ -37,18 +37,6 @@ const TIPO_OPTIONS: readonly TipoMarcacionOption[] = [
     icon: 'log-in',
   },
   {
-    value: TIPO_MARCACION.SALIDA_ALMUERZO,
-    label: 'Salida a Almuerzo',
-    subtitle: 'Inicio de refrigerio',
-    icon: 'utensils',
-  },
-  {
-    value: TIPO_MARCACION.VOLVER_ALMUERZO,
-    label: 'Volver de Almuerzo',
-    subtitle: 'Fin de refrigerio',
-    icon: 'coffee',
-  },
-  {
     value: TIPO_MARCACION.SALIDA,
     label: 'Salida',
     subtitle: 'Fin de jornada',
@@ -284,10 +272,6 @@ export class TerminalAsistenciaPage implements OnInit, OnDestroy {
     switch (item.tipoMarcacion) {
       case TIPO_MARCACION.ENTRADA:
         return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      case TIPO_MARCACION.SALIDA_ALMUERZO:
-        return 'bg-amber-50 text-amber-700 border-amber-200';
-      case TIPO_MARCACION.VOLVER_ALMUERZO:
-        return 'bg-blue-50 text-blue-700 border-blue-200';
       case TIPO_MARCACION.SALIDA:
         return 'bg-rose-50 text-rose-700 border-rose-200';
       case TIPO_MARCACION.EMERGENCIA:
@@ -301,10 +285,6 @@ export class TerminalAsistenciaPage implements OnInit, OnDestroy {
     switch (tipo) {
       case TIPO_MARCACION.ENTRADA:
         return 'bg-emerald-500';
-      case TIPO_MARCACION.SALIDA_ALMUERZO:
-        return 'bg-amber-500';
-      case TIPO_MARCACION.VOLVER_ALMUERZO:
-        return 'bg-blue-500';
       case TIPO_MARCACION.SALIDA:
         return 'bg-rose-500';
       case TIPO_MARCACION.EMERGENCIA:
@@ -318,10 +298,6 @@ export class TerminalAsistenciaPage implements OnInit, OnDestroy {
     switch (this.facade.selectedTipo()) {
       case TIPO_MARCACION.ENTRADA:
         return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
-      case TIPO_MARCACION.SALIDA_ALMUERZO:
-        return 'bg-amber-50 text-amber-700 border border-amber-200';
-      case TIPO_MARCACION.VOLVER_ALMUERZO:
-        return 'bg-blue-50 text-blue-700 border border-blue-200';
       case TIPO_MARCACION.SALIDA:
         return 'bg-rose-50 text-rose-700 border border-rose-200';
       case TIPO_MARCACION.EMERGENCIA:
@@ -344,14 +320,6 @@ export class TerminalAsistenciaPage implements OnInit, OnDestroy {
         return selected
           ? 'bg-emerald-50/70 border-2 border-emerald-500 text-emerald-950 shadow-sm'
           : 'bg-emerald-50/30 border border-emerald-200/80 text-neutral-800 hover:bg-emerald-50/60';
-      case TIPO_MARCACION.SALIDA_ALMUERZO:
-        return selected
-          ? 'bg-amber-50/80 border-2 border-amber-500 text-amber-950 shadow-sm'
-          : 'bg-amber-50/35 border border-amber-200/80 text-neutral-800 hover:bg-amber-50/65';
-      case TIPO_MARCACION.VOLVER_ALMUERZO:
-        return selected
-          ? 'bg-blue-50/80 border-2 border-blue-500 text-blue-950 shadow-sm'
-          : 'bg-blue-50/35 border border-blue-200/80 text-neutral-800 hover:bg-blue-50/65';
       case TIPO_MARCACION.SALIDA:
         return selected
           ? 'bg-rose-50/80 border-2 border-rose-500 text-rose-950 shadow-sm'
@@ -368,10 +336,6 @@ export class TerminalAsistenciaPage implements OnInit, OnDestroy {
     switch (option.value) {
       case TIPO_MARCACION.ENTRADA:
         return 'bg-emerald-600 text-white';
-      case TIPO_MARCACION.SALIDA_ALMUERZO:
-        return 'bg-amber-500 text-white';
-      case TIPO_MARCACION.VOLVER_ALMUERZO:
-        return 'bg-blue-600 text-white';
       case TIPO_MARCACION.SALIDA:
         return 'bg-rose-600 text-white';
       default:
@@ -386,10 +350,6 @@ export class TerminalAsistenciaPage implements OnInit, OnDestroy {
     switch (option.value) {
       case TIPO_MARCACION.ENTRADA:
         return 'text-emerald-700';
-      case TIPO_MARCACION.SALIDA_ALMUERZO:
-        return 'text-amber-700';
-      case TIPO_MARCACION.VOLVER_ALMUERZO:
-        return 'text-blue-700';
       case TIPO_MARCACION.SALIDA:
         return 'text-rose-700';
       default:
