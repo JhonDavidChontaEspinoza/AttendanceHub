@@ -157,11 +157,19 @@ describe('EmpleadoFormModal', () => {
     const fixture = TestBed.createComponent(EmpleadoFormModal);
     fixture.detectChanges();
 
-    const select: HTMLSelectElement = fixture.nativeElement.querySelector('#emp-tipo-doc');
-    const docInput: HTMLInputElement = fixture.nativeElement.querySelector('#emp-num-doc');
+    const trigger: HTMLButtonElement = fixture.nativeElement.querySelector('app-select button.select-trigger');
+    trigger.click();
+    fixture.detectChanges();
 
-    select.value = '2';
-    select.dispatchEvent(new Event('change'));
+    const options = Array.from(document.body.querySelectorAll('[role="option"]')) as HTMLElement[];
+    const ceOption = options.find((el) => el.textContent?.includes('Carnet de Extranjería'));
+    expect(ceOption).toBeTruthy();
+    ceOption!.click();
+    fixture.detectChanges();
+
+    expect(trigger.textContent).toContain('Carnet de Extranjería');
+
+    const docInput: HTMLInputElement = fixture.nativeElement.querySelector('#emp-num-doc');
     docInput.value = '12345678';
     docInput.dispatchEvent(new Event('input'));
 

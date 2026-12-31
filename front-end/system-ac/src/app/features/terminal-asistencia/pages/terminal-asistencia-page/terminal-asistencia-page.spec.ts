@@ -134,11 +134,51 @@ describe('TerminalAsistenciaPage', () => {
       tipoMarcacion: 1,
       metodoIdentificacion: 2,
       fechaHoraUtc: '2026-12-28T21:26:00Z',
+      horaEntradaComputadaUtc: '2026-12-28T21:26:00Z',
       fechaJornada: '2026-12-28',
       notas: null,
       esAlerta: false,
     });
 
     fixture.detectChanges();
+  });
+
+  it('displays computed 07:30 entrada time and real punch time when marked before 07:30 Lima', () => {
+    const fixture = TestBed.createComponent(TerminalAsistenciaPage);
+    fixture.detectChanges();
+
+    http.expectOne((r) => r.url === `${SYSTEM_API_BASE_URL}/asistencia/terminal/estado`).flush({
+      terminalId: 1,
+      codigo: 'TERM-001',
+      nombre: 'Terminal Principal',
+      ubicacion: 'Sede Principal · Lima, PE',
+      servidorUtc: '2026-12-30T12:23:14Z',
+      enLinea: true,
+    });
+    http
+      .expectOne((r) => r.url === `${SYSTEM_API_BASE_URL}/asistencia/marcaciones/recientes`)
+      .flush({
+        items: [
+          {
+            id: 20,
+            empleadoId: 1,
+            numeroDocumento: '70894512',
+            nombreCompleto: 'Valeria Torres',
+            tipoMarcacion: 1,
+            metodoIdentificacion: 2,
+            fechaHoraUtc: '2026-12-30T12:23:14Z',
+            horaEntradaComputadaUtc: '2026-12-30T12:30:00Z',
+            fechaJornada: '2026-12-30',
+            notas: null,
+            esAlerta: false,
+          },
+        ],
+      });
+
+    fixture.detectChanges();
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('07:30:00');
+    expect(text).toContain('Marcado real:');
+    expect(text).toContain('07:23:14');
   });
 });

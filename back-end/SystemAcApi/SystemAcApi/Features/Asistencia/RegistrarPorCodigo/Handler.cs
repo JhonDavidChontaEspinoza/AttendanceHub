@@ -90,6 +90,7 @@ public sealed class Handler(AppDbContext dbContext, ICurrentUserService? current
             : (command.MetodoIdentificacion ?? MetodoIdentificacion.Documento);
 
         var userName = currentUser?.UserName;
+        var horaEntradaComputadaUtc = AsistenciaRules.ComputeHoraEntradaUtc(nowUtc, command.TipoMarcacion);
 
         var entity = new MarcacionAsistencia
         {
@@ -100,6 +101,7 @@ public sealed class Handler(AppDbContext dbContext, ICurrentUserService? current
             MetodoIdentificacion = metodo,
             CodigoLeido = codigo,
             FechaHoraUtc = nowUtc,
+            HoraEntradaComputadaUtc = horaEntradaComputadaUtc,
             FechaJornada = fechaJornada,
             Notas = string.IsNullOrWhiteSpace(command.Notas) ? null : command.Notas.Trim(),
             EsAlerta = command.TipoMarcacion == TipoMarcacion.Emergencia,
@@ -118,6 +120,7 @@ public sealed class Handler(AppDbContext dbContext, ICurrentUserService? current
             entity.TipoMarcacion,
             entity.MetodoIdentificacion,
             entity.FechaHoraUtc,
+            entity.HoraEntradaComputadaUtc,
             entity.FechaJornada,
             entity.Notas,
             entity.EsAlerta));

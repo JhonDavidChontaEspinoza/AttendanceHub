@@ -11,11 +11,13 @@
           <label class="mb-1 block text-xs font-medium text-neutral-600" for="emp-tipo-doc">
             Tipo de documento
           </label>
-          <select id="emp-tipo-doc" class="input" formControlName="tipoDocumento">
-            <option [value]="1">DNI (8 dígitos)</option>
-            <option [value]="2">Carnet de Extranjería</option>
-            <option [value]="3">Otro</option>
-          </select>
+          <app-select
+            id="emp-tipo-doc"
+            formControlName="tipoDocumento"
+            [options]="tipoDocumentoOptions"
+            placeholder="Seleccione…"
+            [clearable]="false"
+          />
         </div>
 
         <div>

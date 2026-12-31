@@ -298,6 +298,33 @@ public class AsistenciaTests
                 new MarcarCommand("41239876", TipoMarcacion.Entrada, null, null, 1L),
                 CancellationToken.None);
             Assert.True(entradaEmpleado2.IsSuccess);
+            Assert.NotNull(entradaEmpleado2.Payload!.HoraEntradaComputadaUtc);
+            Assert.Null(primeraSalida.Payload!.HoraEntradaComputadaUtc);
+            Assert.Null(segundaEmergencia.Payload!.HoraEntradaComputadaUtc);
         }
+    }
+
+    [Fact]
+    public void ComputeHoraEntradaUtc_AdjustsEntradaBefore0730Lima_AndKeepsLaterEntradaOrOtherTypes()
+    {
+        // 07:23:14 Lima (UTC-5) == 12:23:14 UTC
+        var earlyEntradaUtc = new DateTime(2026, 12, 30, 12, 23, 14, DateTimeKind.Utc);
+        var expected0730Utc = new DateTime(2026, 12, 30, 12, 30, 0, DateTimeKind.Utc);
+
+        var computedEarly = SystemAcApi.Features.Asistencia.Shared.AsistenciaRules
+            .ComputeHoraEntradaUtc(earlyEntradaUtc, TipoMarcacion.Entrada);
+        Assert.Equal(expected0730Utc, computedEarly);
+
+        // 07:45:10 Lima (UTC-5) == 12:45:10 UTC -> mantiene hora real
+        var lateEntradaUtc = new DateTime(2026, 12, 30, 12, 45, 10, DateTimeKind.Utc);
+        var computedLate = SystemAcApi.Features.Asistencia.Shared.AsistenciaRules
+            .ComputeHoraEntradaUtc(lateEntradaUtc, TipoMarcacion.Entrada);
+        Assert.Equal(lateEntradaUtc, computedLate);
+
+        // Salida y Emergencia antes de las 7:30 -> null
+        Assert.Null(SystemAcApi.Features.Asistencia.Shared.AsistenciaRules
+            .ComputeHoraEntradaUtc(earlyEntradaUtc, TipoMarcacion.Salida));
+        Assert.Null(SystemAcApi.Features.Asistencia.Shared.AsistenciaRules
+            .ComputeHoraEntradaUtc(earlyEntradaUtc, TipoMarcacion.Emergencia));
     }
 }

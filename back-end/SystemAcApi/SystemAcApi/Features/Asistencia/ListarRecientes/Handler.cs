@@ -31,6 +31,7 @@ public sealed class Handler(AppDbContext dbContext) : Handler<Query, Response>
                 x.TipoMarcacion,
                 x.MetodoIdentificacion,
                 x.FechaHoraUtc,
+                x.HoraEntradaComputadaUtc,
                 x.FechaJornada,
                 x.Notas,
                 x.EsAlerta))

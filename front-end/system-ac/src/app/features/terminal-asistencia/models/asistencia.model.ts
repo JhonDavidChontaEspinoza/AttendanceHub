@@ -23,6 +23,7 @@ export interface MarcacionReciente {
   tipoMarcacion: TipoMarcacion;
   metodoIdentificacion: MetodoIdentificacion;
   fechaHoraUtc: string;
+  horaEntradaComputadaUtc?: string | null;
   fechaJornada: string;
   notas?: string | null;
   esAlerta: boolean;

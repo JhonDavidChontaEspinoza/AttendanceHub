@@ -385,6 +385,9 @@ namespace SystemAcApi.Common.Persistence.Migrations
                     b.Property<DateOnly>("FechaJornada")
                         .HasColumnType("date");
 
+                    b.Property<DateTime?>("HoraEntradaComputadaUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("MetodoIdentificacion")
                         .IsRequired()
                         .HasMaxLength(20)

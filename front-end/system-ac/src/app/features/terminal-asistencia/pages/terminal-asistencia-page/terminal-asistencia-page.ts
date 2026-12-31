@@ -261,7 +261,24 @@ export class TerminalAsistenciaPage implements OnInit, OnDestroy {
       minute: '2-digit',
       second: '2-digit',
       hour12: true,
+      timeZone: 'America/Lima',
     }).format(date);
+  }
+
+  protected horaEfectiva(item: MarcacionReciente): string {
+    if (item.tipoMarcacion === TIPO_MARCACION.ENTRADA && item.horaEntradaComputadaUtc) {
+      return item.horaEntradaComputadaUtc;
+    }
+    return item.fechaHoraUtc;
+  }
+
+  protected fueEntradaAjustada(item: MarcacionReciente): boolean {
+    if (item.tipoMarcacion !== TIPO_MARCACION.ENTRADA || !item.horaEntradaComputadaUtc) {
+      return false;
+    }
+    return (
+      new Date(item.horaEntradaComputadaUtc).getTime() > new Date(item.fechaHoraUtc).getTime()
+    );
   }
 
   protected tipoLabel(tipo: TipoMarcacion): string {

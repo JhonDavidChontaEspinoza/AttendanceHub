@@ -10,6 +10,7 @@ public sealed record MarcacionRecienteItem(
     TipoMarcacion TipoMarcacion,
     MetodoIdentificacion MetodoIdentificacion,
     DateTime FechaHoraUtc,
+    DateTime? HoraEntradaComputadaUtc,
     DateOnly FechaJornada,
     string? Notas,
     bool EsAlerta);

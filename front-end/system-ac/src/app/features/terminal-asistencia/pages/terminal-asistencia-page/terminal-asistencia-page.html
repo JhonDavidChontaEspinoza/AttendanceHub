@@ -126,7 +126,7 @@
                 <svg [lucideIcon]="'circle-check'" class="size-5 shrink-0 text-emerald-600" aria-hidden="true" />
                 <span>
                   <strong>{{ last.numeroDocumento }} - {{ last.nombreCompleto }}</strong>
-                  · {{ tipoLabel(last.tipoMarcacion) }} registrada ({{ formatHora(last.fechaHoraUtc) }})
+                  · {{ tipoLabel(last.tipoMarcacion) }} registrada ({{ formatHora(horaEfectiva(last)) }}@if (fueEntradaAjustada(last)) {, marcado real {{ formatHora(last.fechaHoraUtc) }}})
                 </span>
               </div>
             </div>
@@ -261,11 +261,16 @@
                 <span class="size-1.5 rounded-full" [class]="dotClass(item.tipoMarcacion)"></span>
                 <span>{{ tipoLabel(item.tipoMarcacion) }}</span>
               </span>
-              <span class="font-mono text-xs text-neutral-500">{{ formatHora(item.fechaHoraUtc) }}</span>
+              <span class="font-mono text-xs text-neutral-500">{{ formatHora(horaEfectiva(item)) }}</span>
             </div>
             <p class="mt-2 text-sm font-bold text-neutral-900">
               {{ item.numeroDocumento }} - {{ item.nombreCompleto }}
             </p>
+            @if (fueEntradaAjustada(item)) {
+              <p class="mt-1 text-[11px] font-medium text-emerald-700">
+                Marcado real: {{ formatHora(item.fechaHoraUtc) }} · Ingreso computado 07:30 a. m.
+              </p>
+            }
             @if (item.notas) {
               <p class="mt-1 text-xs text-neutral-500">{{ item.notas }}</p>
             }

@@ -5,6 +5,14 @@ namespace SystemAcApi.Features.Asistencia.Shared;
 public static class AsistenciaRules
 {
     public const int SegundosAntiRebote = 10;
+    public static readonly TimeOnly HoraMinimaEntradaLima = new(7, 30, 0);
+
+    private static readonly TimeZoneInfo PeruFallbackTimeZone =
+        TimeZoneInfo.CreateCustomTimeZone(
+            "America/Lima",
+            TimeSpan.FromHours(-5),
+            "Peru Standard Time",
+            "Peru Standard Time");
 
     public static bool EsUnicaPorJornada(TipoMarcacion tipoMarcacion) =>
         tipoMarcacion is TipoMarcacion.Entrada or TipoMarcacion.Salida;
@@ -36,11 +44,37 @@ public static class AsistenciaRules
         return null;
     }
 
+    public static TimeZoneInfo GetLimaTimeZone() =>
+        FindTimeZone("America/Lima") ?? FindTimeZone("SA Pacific Standard Time") ?? PeruFallbackTimeZone;
+
     public static DateOnly GetLimaDate(DateTime utcNow)
     {
-        var tz = FindTimeZone("America/Lima") ?? FindTimeZone("SA Pacific Standard Time") ?? TimeZoneInfo.Utc;
+        var tz = GetLimaTimeZone();
         var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utcNow, DateTimeKind.Utc), tz);
         return DateOnly.FromDateTime(local);
+    }
+
+    public static DateTime? ComputeHoraEntradaUtc(DateTime utcNow, TipoMarcacion tipoMarcacion)
+    {
+        if (tipoMarcacion != TipoMarcacion.Entrada)
+        {
+            return null;
+        }
+
+        var utc = DateTime.SpecifyKind(utcNow, DateTimeKind.Utc);
+        var limaTz = GetLimaTimeZone();
+        var limaLocal = TimeZoneInfo.ConvertTimeFromUtc(utc, limaTz);
+        var limaTime = TimeOnly.FromDateTime(limaLocal);
+
+        if (limaTime < HoraMinimaEntradaLima)
+        {
+            var pisoLima = DateTime.SpecifyKind(
+                limaLocal.Date.Add(HoraMinimaEntradaLima.ToTimeSpan()),
+                DateTimeKind.Unspecified);
+            return TimeZoneInfo.ConvertTimeToUtc(pisoLima, limaTz);
+        }
+
+        return utc;
     }
 
     private static TimeZoneInfo? FindTimeZone(string id)

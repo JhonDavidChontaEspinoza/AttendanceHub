@@ -35,6 +35,7 @@ public sealed class MarcacionAsistencia : AuditEntity
     public MetodoIdentificacion MetodoIdentificacion { get; set; }
     public string CodigoLeido { get; set; } = string.Empty;
     public DateTime FechaHoraUtc { get; set; }
+    public DateTime? HoraEntradaComputadaUtc { get; set; }
     public DateOnly FechaJornada { get; set; }
     public string? Notas { get; set; }
     public bool EsAlerta { get; set; }

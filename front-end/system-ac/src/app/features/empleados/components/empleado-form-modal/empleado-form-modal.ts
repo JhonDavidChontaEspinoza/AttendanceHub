@@ -28,6 +28,7 @@ import {
   SystemApiService,
   apiErrorMessage,
 } from '../../../../core/system-api.service';
+import { SelectComponent, SelectOption } from '../../../../shared';
 import {
   Empleado,
   SaveEmpleadoPayload,
@@ -40,7 +41,7 @@ const DNI_DEBOUNCE_MS = 650;
 
 @Component({
   selector: 'app-empleado-form-modal',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, SelectComponent],
   templateUrl: './empleado-form-modal.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -59,6 +60,12 @@ export class EmpleadoFormModal implements OnInit {
   protected readonly isDni = signal<boolean>(true);
   protected readonly dniLookupStatus = signal<DniLookupStatus>('idle');
   protected readonly dniLookupMessage = signal<string | null>(null);
+
+  protected readonly tipoDocumentoOptions: readonly SelectOption<TipoDocumentoIdentidad>[] = [
+    { value: 1, label: 'DNI (8 dígitos)' },
+    { value: 2, label: 'Carnet de Extranjería' },
+    { value: 3, label: 'Otro' },
+  ];
 
   private readonly dniCache = new Map<string, DniConsultaResult>();
   private lastLookedUpDni: string | null = null;
