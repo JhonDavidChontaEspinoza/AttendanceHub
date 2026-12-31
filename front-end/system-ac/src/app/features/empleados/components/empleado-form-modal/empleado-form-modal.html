@@ -26,8 +26,9 @@
             id="emp-num-doc"
             type="text"
             class="input"
-            maxlength="20"
-            placeholder="Ej: 70894512"
+            [attr.inputmode]="isDni() ? 'numeric' : 'text'"
+            [attr.maxlength]="isDni() ? 8 : 20"
+            [placeholder]="isDni() ? 'Ej: 70894512' : 'Número de documento'"
             formControlName="numeroDocumento"
           />
         </div>
@@ -48,32 +49,81 @@
         />
       </div>
 
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div>
-          <label class="mb-1 block text-xs font-medium text-neutral-600" for="emp-nombres">
-            Nombres *
-          </label>
-          <input
-            id="emp-nombres"
-            type="text"
-            class="input"
-            maxlength="120"
-            formControlName="nombres"
-          />
+      <div class="rounded-xl border border-neutral-200/90 bg-neutral-50/50 p-3.5">
+        <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold tracking-wide text-neutral-700">
+            Datos personales
+          </span>
+
+          @if (!empleado() && isDni()) {
+            @switch (dniLookupStatus()) {
+              @case ('idle') {
+                <span class="text-[11px] text-neutral-400">
+                  Autocompletado RENIEC (8 dígitos)
+                </span>
+              }
+              @case ('loading') {
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-blue-700"
+                  role="status"
+                >
+                  <span class="size-3 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"></span>
+                  Consultando RENIEC...
+                </span>
+              }
+              @case ('found') {
+                <span
+                  class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700"
+                  role="status"
+                >
+                  ✓ Encontrado · RENIEC
+                </span>
+              }
+              @case ('error') {
+                <span
+                  class="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-700"
+                  role="status"
+                >
+                  No encontrado · Ingreso manual
+                </span>
+              }
+            }
+          }
         </div>
 
-        <div>
-          <label class="mb-1 block text-xs font-medium text-neutral-600" for="emp-apellidos">
-            Apellidos *
-          </label>
-          <input
-            id="emp-apellidos"
-            type="text"
-            class="input"
-            maxlength="120"
-            formControlName="apellidos"
-          />
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block text-xs font-medium text-neutral-600" for="emp-nombres">
+              Nombres *
+            </label>
+            <input
+              id="emp-nombres"
+              type="text"
+              class="input bg-white disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500"
+              maxlength="120"
+              formControlName="nombres"
+            />
+          </div>
+
+          <div>
+            <label class="mb-1 block text-xs font-medium text-neutral-600" for="emp-apellidos">
+              Apellidos *
+            </label>
+            <input
+              id="emp-apellidos"
+              type="text"
+              class="input bg-white disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500"
+              maxlength="120"
+              formControlName="apellidos"
+            />
+          </div>
         </div>
+
+        @if (!empleado() && isDni() && dniLookupStatus() === 'error' && dniLookupMessage()) {
+          <p class="mt-2 text-xs text-amber-700" role="status">
+            {{ dniLookupMessage() }}
+          </p>
+        }
       </div>
 
       <div>
@@ -100,7 +150,11 @@
         <button type="button" class="btn-pill btn-pill-outline" (click)="cancelled.emit()">
           Cancelar
         </button>
-        <button type="submit" class="btn-pill btn-pill-dark" [disabled]="busy()">
+        <button
+          type="submit"
+          class="btn-pill btn-pill-dark"
+          [disabled]="busy() || dniLookupStatus() === 'loading'"
+        >
           {{ busy() ? 'Guardando...' : 'Guardar' }}
         </button>
       </div>

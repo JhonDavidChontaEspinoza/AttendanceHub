@@ -1,0 +1,10 @@
+docker compose -p system-ac up -d --build --no-deps systemac-api
+docker compose -p system-ac up -d --build --no-deps frontend systemac-api
+docker compose -p system-ac up -d --build --no-deps authcheck-api
+
+
+--Reconstruyendo imágenes + recreando contenedores (recomendado si hiciste cambios de código y en .env):
+docker compose -p system-ac up -d --build --force-recreate --no-deps authcheck-api systemac-api frontend
+
+--Solo recreando los contenedores (más rápido, si solo cambiaste variables en .env):
+docker compose -p system-ac up -d --force-recreate --no-deps authcheck-api systemac-api frontend

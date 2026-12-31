@@ -62,6 +62,7 @@ services:
       Auth__Jwt__Audience: ${JWT_AUDIENCE:?Set JWT_AUDIENCE in Coolify environment}
       Auth__Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in Coolify environment}
       Cors__AllowedOrigins__0: ${FRONTEND_URL:?Set FRONTEND_URL in Coolify environment}
+      ApisPeru: ${APISPERU_TOKEN:-}
     expose:
       - "8080"
     networks:

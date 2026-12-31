@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using SystemAcApi.Features.Almacenes;
 using SystemAcApi.Features.Asistencia;
 using SystemAcApi.Features.Categorias;
+using SystemAcApi.Features.Consultas;
 using SystemAcApi.Features.Empleados;
 using SystemAcApi.Features.Kardex;
 using SystemAcApi.Features.Operaciones;
@@ -30,6 +31,7 @@ public static class EndpointExtensions
         app.MapKardexEndpoints();
         app.MapEmpleadosEndpoints();
         app.MapAsistenciaEndpoints();
+        app.MapConsultasEndpoints();
 
         return app;
     }

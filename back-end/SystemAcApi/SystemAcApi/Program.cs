@@ -13,6 +13,7 @@ using SystemAcApi.Common.Endpoints;
 using SystemAcApi.Common.Errors;
 using SystemAcApi.Common.Persistence;
 using SystemAcApi.Configurations;
+using SystemAcApi.Features.Consultas.Shared;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,6 +34,11 @@ builder.Services.AddScoped<IValorizacionService, ValorizacionService>();
 builder.Services.AddScoped<MovimientoInventarioService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddHttpClient<ApisPeruClient>(client =>
+{
+    client.BaseAddress = new Uri("https://dniruc.apisperu.com/api/v1/");
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
 
 var externalJwtOptions = builder.Configuration.GetSection(ExternalJwtOptions.SectionName).Get<ExternalJwtOptions>()
     ?? throw new InvalidOperationException($"Configuration section '{ExternalJwtOptions.SectionName}' is required.");

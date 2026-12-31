@@ -13,6 +13,28 @@ export type MasterEndpoint =
   | 'categorias'
   | 'productos';
 
+export interface DniConsultaResult {
+  dni: string;
+  nombres: string;
+  apellidoPaterno: string;
+  apellidoMaterno: string;
+  nombreCompleto: string;
+  codVerifica?: string | null;
+}
+
+export interface RucConsultaResult {
+  ruc: string;
+  razonSocial: string;
+  nombreComercial?: string | null;
+  estado?: string | null;
+  condicion?: string | null;
+  direccion?: string | null;
+  departamento?: string | null;
+  provincia?: string | null;
+  distrito?: string | null;
+  ubigeo?: string | null;
+}
+
 export type Query = Record<string, string | number | null | undefined>;
 
 function extractMessageFromBody(body: unknown): string | null {
@@ -139,6 +161,14 @@ export class SystemApiService {
 
   changeRequisitionStatus(id: number, action: 'aprobar' | 'despachar' | 'anular'): Observable<unknown> {
     return this.http.post<unknown>(`${this.base}/requisiciones/${id}/${action}`, null);
+  }
+
+  consultarDni(dni: string): Observable<DniConsultaResult> {
+    return this.http.get<DniConsultaResult>(`${this.base}/consultas/dni/${encodeURIComponent(dni.trim())}`);
+  }
+
+  consultarRuc(ruc: string): Observable<RucConsultaResult> {
+    return this.http.get<RucConsultaResult>(`${this.base}/consultas/ruc/${encodeURIComponent(ruc.trim())}`);
   }
 
   private params(query?: Query): HttpParams | undefined {

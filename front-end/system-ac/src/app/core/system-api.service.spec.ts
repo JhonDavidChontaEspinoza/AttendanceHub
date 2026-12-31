@@ -45,6 +45,18 @@ describe('SystemApiService', () => {
     action.flush({});
   });
 
+  it('calls consultas dni and ruc endpoints', () => {
+    api.consultarDni('70894512').subscribe();
+    const dniReq = http.expectOne(`${SYSTEM_API_BASE_URL}/consultas/dni/70894512`);
+    expect(dniReq.request.method).toBe('GET');
+    dniReq.flush({});
+
+    api.consultarRuc('20601138572').subscribe();
+    const rucReq = http.expectOne(`${SYSTEM_API_BASE_URL}/consultas/ruc/20601138572`);
+    expect(rucReq.request.method).toBe('GET');
+    rucReq.flush({});
+  });
+
   it('extracts ProblemDetails title, detail, validation errors, and string bodies in apiErrorMessage', () => {
     const problemTitle = new HttpErrorResponse({
       status: 400,
